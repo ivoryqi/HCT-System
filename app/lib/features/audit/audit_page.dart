@@ -6,6 +6,7 @@ import '../../app/strings.dart';
 import '../../app/theme/tokens.dart';
 import '../../data/demo.dart';
 import '../../widgets/hct_card.dart';
+import '../../widgets/record_table.dart';
 
 /// The audit list: what changed, who changed it, and why. No edit and
 /// no delete anywhere, because the table refuses both.
@@ -30,6 +31,7 @@ class _AuditPageState extends State<AuditPage> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final wide = MediaQuery.sizeOf(context).width >= 900;
     final events = _filter == 'all'
         ? demoAudit
         : demoAudit.where((e) => e.action == _filter).toList();
@@ -91,6 +93,39 @@ class _AuditPageState extends State<AuditPage> {
               style: TextStyle(fontSize: 12, color: colors.muted),
             ),
           ),
+          if (wide)
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                child: RecordTable(
+                  emptyLabel: S.auditEmpty,
+                  columns: const [
+                    RecordColumn(S.recordWhen, flex: 2),
+                    RecordColumn(S.recordType, flex: 2),
+                    RecordColumn(S.fieldName, flex: 3),
+                    RecordColumn(S.reason, flex: 3),
+                    RecordColumn(S.actor, flex: 2),
+                  ],
+                  rows: [
+                    for (final event in events)
+                      RecordTableRow(
+                        onTap: () => _showDetail(event),
+                        cells: [
+                          CellText(
+                            HctFormat.dateShort(event.time),
+                            strong: true,
+                          ),
+                          CellText(_actionLabel(event.action)),
+                          CellText(event.entityId),
+                          CellText(event.reason ?? S.noReason),
+                          CellText(event.actorName),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            )
+          else
           Expanded(
             child: events.isEmpty
                 ? Center(
