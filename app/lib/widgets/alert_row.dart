@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../app/motion.dart';
+import '../app/strings.dart';
 import '../app/theme/tokens.dart';
 import '../data/demo.dart';
 
@@ -17,17 +19,37 @@ Color alertAccent(HctPalette colors, AlertSeverity severity) =>
       AlertSeverity.resolved => colors.success,
     };
 
-class AlertRow extends StatelessWidget {
-  const AlertRow({super.key, required this.alert});
+class AlertRow extends StatefulWidget {
+  const AlertRow({super.key, required this.alert, this.onDismiss});
 
   final DemoAlert alert;
+  final VoidCallback? onDismiss;
+
+  @override
+  State<AlertRow> createState() => _AlertRowState();
+}
+
+class _AlertRowState extends State<AlertRow> {
+  bool _hovered = false;
+  bool _focused = false;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final alert = widget.alert;
     final accent = alertAccent(colors, alert.severity);
+    // a pointer reveals it, a keyboard reveals it, and a thumb gets it
+    // without having to hover anything
+    final touch = MediaQuery.sizeOf(context).width < 900;
+    final showDismiss = widget.onDismiss != null &&
+        (touch || _hovered || _focused);
 
-    return Padding(
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: Focus(
+        onFocusChange: (v) => setState(() => _focused = v),
+        child: Padding(
       padding: const EdgeInsets.symmetric(vertical: 11),
       child: Row(
         children: [
@@ -77,7 +99,27 @@ class AlertRow extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(width: 4),
+          AnimatedOpacity(
+            opacity: showDismiss ? 1 : 0,
+            duration: HctMotion.hover,
+            curve: HctMotion.hoverCurve,
+            child: IgnorePointer(
+              ignoring: !showDismiss,
+              child: IconButton(
+                onPressed: widget.onDismiss,
+                tooltip: S.alertDismiss,
+                visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                iconSize: 16,
+                color: colors.muted,
+                icon: const Icon(Icons.close),
+              ),
+            ),
+          ),
         ],
+        ),
+      ),
       ),
     );
   }

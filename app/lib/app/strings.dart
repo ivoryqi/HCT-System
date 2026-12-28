@@ -56,6 +56,9 @@ abstract final class S {
   static const alertsResolved = 'اتظبطت';
   static const alertsNoneOpen = 'مفيش تنبيهات مفتوحة.';
   static const alertsNoneResolved = 'مفيش تنبيهات اتظبطت لسه.';
+  static const alertDismiss = 'إخفاء';
+  static const alertDismissed = 'اتشال من القائمة، مش متسجل في أي مكان';
+  static const alertLocalNote = 'الإخفاء محلي على الجهاز، مش بيتسجل';
   static String statPeriod(String month) => '$month · الشهر ده';
   static const liveIn = 'مقيمة';
   static const notLiveIn = 'غير مقيمة';

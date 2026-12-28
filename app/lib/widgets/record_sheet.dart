@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app/motion.dart';
 import '../app/strings.dart';
 import '../app/theme/tokens.dart';
 
@@ -18,6 +19,11 @@ Future<void> showRecordSheet(
     context: context,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
+    // enter a touch slower than it leaves, from the one motion file
+    sheetAnimationStyle: AnimationStyle(
+      duration: HctMotion.enter,
+      reverseDuration: HctMotion.exit,
+    ),
     builder: (context) => Align(
       alignment: Alignment.bottomCenter,
       child: ConstrainedBox(

@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app/motion.dart';
 import '../app/strings.dart';
 import '../app/theme/tokens.dart';
 import '../data/demo.dart';
+import '../features/alerts/dismissed_alerts.dart';
 import 'alert_row.dart';
 import 'hct_card.dart';
 
 /// The alerts the home screen shows: the first few in the same order the
 /// audit screen uses, then a link to the rest. The headline above it counts
 /// every open alert, so the two numbers come from one list.
-class AlertPreviewCard extends StatelessWidget {
+class AlertPreviewCard extends ConsumerWidget {
   const AlertPreviewCard({
     super.key,
     required this.alerts,
@@ -23,10 +25,12 @@ class AlertPreviewCard extends StatelessWidget {
   final VoidCallback onSeeAll;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
-    final visible = alerts.take(shown).toList();
-    final rest = alerts.length - visible.length;
+    final dismissed = ref.watch(dismissedAlertsProvider);
+    final open = alerts.where((a) => !dismissed.contains(a)).toList();
+    final visible = open.take(shown).toList();
+    final rest = open.length - visible.length;
 
     return HctCard(
       padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
@@ -37,7 +41,12 @@ class AlertPreviewCard extends StatelessWidget {
             HctAppear(
               order: i,
               step: HctMotion.rowStagger,
-              child: AlertRow(alert: visible[i]),
+              child: AlertRow(
+                alert: visible[i],
+                onDismiss: () => ref
+                    .read(dismissedAlertsProvider.notifier)
+                    .hide(visible[i]),
+              ),
             ),
           ],
           if (rest > 0) ...[

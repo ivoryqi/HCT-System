@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/motion.dart';
 import '../../app/strings.dart';
@@ -6,25 +7,45 @@ import '../../app/theme/tokens.dart';
 import '../../data/demo.dart';
 import '../../widgets/alert_row.dart';
 import '../../widgets/hct_card.dart';
+import 'dismissed_alerts.dart';
 
 /// Every alert, split into what still needs doing and what was settled.
 /// The order is by urgency, not by the order the fixtures happen to sit in,
 /// so an expired document is always the first thing read.
-class AlertsPage extends StatefulWidget {
+class AlertsPage extends ConsumerStatefulWidget {
   const AlertsPage({super.key});
 
   @override
-  State<AlertsPage> createState() => _AlertsPageState();
+  ConsumerState<AlertsPage> createState() => _AlertsPageState();
 }
 
-class _AlertsPageState extends State<AlertsPage> {
+class _AlertsPageState extends ConsumerState<AlertsPage> {
   bool _showResolved = false;
+
+  void _dismiss(DemoAlert alert) {
+    ref.read(dismissedAlertsProvider.notifier).hide(alert);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(S.alertDismissed),
+        action: SnackBarAction(
+          label: S.retry,
+          onPressed: () =>
+              ref.read(dismissedAlertsProvider.notifier).restore(alert),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final open = alertsByUrgency(demoAlerts);
-    final resolved = alertsByUrgency(demoResolvedAlerts);
+    final dismissed = ref.watch(dismissedAlertsProvider);
+    final open = alertsByUrgency(demoAlerts)
+        .where((a) => !dismissed.contains(a))
+        .toList();
+    final resolved = alertsByUrgency(demoResolvedAlerts)
+        .where((a) => !dismissed.contains(a))
+        .toList();
     final shown = _showResolved ? resolved : open;
 
     return Scaffold(
@@ -73,6 +94,18 @@ class _AlertsPageState extends State<AlertsPage> {
               ],
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              HctTokens.pagePadding,
+              0,
+              HctTokens.pagePadding,
+              8,
+            ),
+            child: Text(
+              S.alertLocalNote,
+              style: TextStyle(fontSize: 11, color: colors.muted),
+            ),
+          ),
           Expanded(
             child: shown.isEmpty
                 ? Center(
@@ -103,7 +136,10 @@ class _AlertsPageState extends State<AlertsPage> {
                               HctAppear(
                                 order: i,
                                 step: HctMotion.rowStagger,
-                                child: AlertRow(alert: shown[i]),
+                                child: AlertRow(
+                                  alert: shown[i],
+                                  onDismiss: () => _dismiss(shown[i]),
+                                ),
                               ),
                             ],
                           ],
