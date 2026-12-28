@@ -7,6 +7,15 @@ abstract final class S {
   static const tabWorkers = 'العمال';
   static const tabClients = 'العملاء';
   static const tabMore = 'المزيد';
+  static const navDashboard = 'لوحة المتابعة';
+  static const navContracts = 'العقود';
+  static const navReports = 'التقارير';
+  static const navAudit = 'سجل العمليات';
+  static const navSettings = 'الإعدادات';
+  static const brandSubtitle = 'إدارة العمال والعملاء';
+  static const soon = 'قريباً';
+  static const home = 'الرئيسية';
+  static const noAccess = 'مش مسموح';
 
   // home
   static const goodMorning = 'صباح الخير';

@@ -58,6 +58,21 @@ Future<void> _pump(
   }
 }
 
+Future<void> _pumpDesktop(WidgetTester tester, {required ThemeMode mode}) async {
+  SharedPreferences.setMockInitialValues({});
+  tester.view.physicalSize = const Size(1440, 900);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [deviceThemeModeProvider.overrideWithValue(mode)],
+      child: const HctApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUpAll(() async {
     await _loadFonts();
@@ -69,6 +84,14 @@ void main() {
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/home_light.png'),
+    );
+  });
+
+  testWidgets('desktop home, light', (tester) async {
+    await _pumpDesktop(tester, mode: ThemeMode.light);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/desktop_home_light.png'),
     );
   });
 

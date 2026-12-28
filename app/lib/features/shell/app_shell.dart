@@ -10,6 +10,7 @@ import '../home/home_page.dart';
 import '../more/more_page.dart';
 import '../workers/workers_page.dart';
 import 'arch_tab_bar.dart';
+import 'desktop_shell.dart';
 
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key});
@@ -32,6 +33,11 @@ class _AppShellState extends ConsumerState<AppShell> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final motion = context.motion;
+
+    // one breakpoint decides the shell: a rail and a wide body above it,
+    // the tab bar and the phone layout below it
+    final wide = MediaQuery.sizeOf(context).width >= 900;
+    if (wide) return const DesktopShell();
 
     return Scaffold(
       appBar: AppBar(

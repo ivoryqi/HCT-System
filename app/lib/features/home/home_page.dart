@@ -20,42 +20,17 @@ class HomePage extends StatelessWidget {
     final colors = context.colors;
     final now = DateTime(2026, 12, 27, 19, 30);
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        HctTokens.pagePadding,
-        12,
-        HctTokens.pagePadding,
-        24,
-      ),
+    final stats = demoStatsFor(now);
+    final wide = MediaQuery.sizeOf(context).width >= 900;
+
+    final alertsCard = AlertPreviewCard(
+      alerts: demoAlerts,
+      shown: wide ? demoAlerts.length : 3,
+      onSeeAll: () => context.push('/alerts'),
+    );
+
+    final actions = Column(
       children: [
-        HctAppear(
-          order: 0,
-          child: Text(
-            S.greetingLine(HctFormat.dateLong(now), S.goodEvening),
-            textAlign: TextAlign.start,
-            style: TextStyle(fontSize: 12, color: colors.muted),
-          ),
-        ),
-        const SizedBox(height: 6),
-        HctAppear(
-          order: 1,
-          child: Text(
-            S.homeHeadline(demoUser.name.split(' ').first, demoAlerts.length),
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              color: colors.text,
-              height: 1.3,
-            ),
-          ),
-        ),
-        const SizedBox(height: 14),
-        AlertPreviewCard(
-          alerts: demoAlerts,
-          shown: 3,
-          onSeeAll: () => context.push('/alerts'),
-        ),
-        const SizedBox(height: 12),
         HctAppear(
           order: 2,
           child: ActionCard(
@@ -76,32 +51,112 @@ class HomePage extends StatelessWidget {
             onTap: () => context.push('/audit'),
           ),
         ),
-        const SizedBox(height: 14),
-        HctAppear(
-          order: 4,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // the tiles need their period, or a bare number says nothing
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6, right: 2),
-                child: Text(
-                  S.statPeriod(HctFormat.monthName(now)),
-                  textAlign: TextAlign.start,
-                  style: TextStyle(fontSize: 11, color: colors.muted),
-                ),
-              ),
-              Row(
-                children: [
-                  for (final (i, stat) in demoStatsFor(now).indexed) ...[
-                    if (i > 0) const SizedBox(width: 8),
-                    StatTile(value: stat.value, label: stat.label),
-                  ],
+      ],
+    );
+
+    final figures = HctAppear(
+      order: 4,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6, right: 2),
+            child: Text(
+              S.statPeriod(HctFormat.monthName(now)),
+              textAlign: TextAlign.start,
+              style: TextStyle(fontSize: 11, color: colors.muted),
+            ),
+          ),
+          if (wide)
+            Column(
+              children: [
+                for (var row = 0; row < 2; row++) ...[
+                  if (row > 0) const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      for (var col = 0; col < 2; col++) ...[
+                        if (col > 0) const SizedBox(width: 8),
+                        if (row * 2 + col < stats.length)
+                          StatTile(
+                            value: stats[row * 2 + col].value,
+                            label: stats[row * 2 + col].label,
+                          )
+                        else
+                          // keeps a lone third tile the same width as the
+                          // pair above it instead of stretching it
+                          const Spacer(),
+                      ],
+                    ],
+                  ),
                 ],
-              ),
-            ],
+              ],
+            )
+          else
+            Row(
+              children: [
+                for (final (i, stat) in stats.indexed) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  StatTile(value: stat.value, label: stat.label),
+                ],
+              ],
+            ),
+        ],
+      ),
+    );
+
+    return ListView(
+      padding: EdgeInsets.fromLTRB(
+        wide ? 24 : HctTokens.pagePadding,
+        wide ? 20 : 12,
+        wide ? 24 : HctTokens.pagePadding,
+        wide ? 28 : 24,
+      ),
+      children: [
+        HctAppear(
+          order: 0,
+          child: Text(
+            S.greetingLine(HctFormat.dateLong(now), S.goodEvening),
+            textAlign: TextAlign.start,
+            style: TextStyle(fontSize: 12, color: colors.muted),
           ),
         ),
+        const SizedBox(height: 6),
+        HctAppear(
+          order: 1,
+          child: Text(
+            S.homeHeadline(demoUser.name.split(' ').first, demoAlerts.length),
+            style: TextStyle(
+              fontSize: wide ? 26 : 22,
+              fontWeight: FontWeight.w700,
+              color: colors.text,
+              height: 1.3,
+            ),
+          ),
+        ),
+        SizedBox(height: wide ? 18 : 14),
+        if (wide)
+          // alerts take the wide column, the figures shrink beside them
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(flex: 5, child: alertsCard),
+              const SizedBox(width: 16),
+              Expanded(
+                flex: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [actions, const SizedBox(height: 14), figures],
+                ),
+              ),
+            ],
+          )
+        else ...[
+          alertsCard,
+          const SizedBox(height: 12),
+          actions,
+          const SizedBox(height: 14),
+          figures,
+        ],
         const SizedBox(height: 20),
         HctAppear(
           order: 5,
