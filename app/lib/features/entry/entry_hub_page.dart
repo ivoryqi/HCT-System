@@ -25,11 +25,13 @@ const _entries = <_Entry>[
     icon: Icons.person_add_alt_1,
     title: S.entryClient,
     subtitle: S.entryClientSub,
+    route: '/client/new',
   ),
   _Entry(
     icon: Icons.badge_outlined,
     title: S.entryWorker,
     subtitle: S.entryWorkerSub,
+    route: '/worker/new',
   ),
   _Entry(
     icon: Icons.assignment_turned_in_outlined,

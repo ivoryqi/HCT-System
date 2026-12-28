@@ -163,6 +163,18 @@ void main() {
     );
   });
 
+  testWidgets('new client form, light', (tester) async {
+    await _pump(tester, mode: ThemeMode.light, tab: 'home');
+    await tester.tap(find.text('إدخال جديد').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('عميل جديد'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/new_client_light.png'),
+    );
+  });
+
   testWidgets('payment form, light', (tester) async {
     await _pump(tester, mode: ThemeMode.light, tab: 'home');
     await tester.tap(find.text('إدخال جديد'));
