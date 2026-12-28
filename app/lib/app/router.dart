@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/alerts/alerts_page.dart';
 import '../features/audit/audit_page.dart';
 import '../features/entry/entry_hub_page.dart';
 import '../features/entry/payment_page.dart';
@@ -19,6 +20,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/audit',
         pageBuilder: (context, state) =>
             _push(context, state, const AuditPage(), motion),
+      ),
+      GoRoute(
+        path: '/alerts',
+        pageBuilder: (context, state) =>
+            _push(context, state, const AlertsPage(), motion),
       ),
       GoRoute(
         path: '/new',

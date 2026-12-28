@@ -334,7 +334,7 @@ final demoAudit = <DemoAuditEvent>[
 
 /// How urgent an alert is. Expired and over-limit items come first on
 /// every screen that lists them, so the order never depends on the data.
-enum AlertSeverity { expired, overdue, soon, upcoming }
+enum AlertSeverity { expired, overdue, soon, upcoming, resolved }
 
 class DemoAlert {
   const DemoAlert({
@@ -351,6 +351,23 @@ class DemoAlert {
   final AlertSeverity severity;
   final IconData icon;
 }
+
+/// Alerts that were dealt with, shown on the resolved tab.
+final demoResolvedAlerts = <DemoAlert>[
+  const DemoAlert(
+    title: 'ضمان عقد اتجدد',
+    meta: 'عقد #1031، اتظبط 27 ديسمبر',
+    badge: 'اتظبط',
+    severity: AlertSeverity.resolved,
+    icon: Icons.verified_outlined,
+  ),
+];
+
+/// The order every screen uses: expired first, then over the limit, then
+/// the ones with a date close by, then informational, then resolved. The
+/// order is derived, so it cannot drift with the order of the fixtures.
+List<DemoAlert> alertsByUrgency(List<DemoAlert> alerts) =>
+    [...alerts]..sort((a, b) => a.severity.index.compareTo(b.severity.index));
 
 /// Sorted the way the audit screen sorts: expired, then over the limit,
 /// then the ones with a date close by, then the informational ones.

@@ -31,6 +31,8 @@ abstract final class S {
   static const alertsTitle = 'التنبيهات';
   static const alertsNeedsAction = 'محتاجة إجراء';
   static const alertsResolved = 'اتظبطت';
+  static const alertsNoneOpen = 'مفيش تنبيهات مفتوحة.';
+  static const alertsNoneResolved = 'مفيش تنبيهات اتظبطت لسه.';
   static String statPeriod(String month) => '$month · الشهر ده';
   static const liveIn = 'مقيمة';
   static const notLiveIn = 'غير مقيمة';

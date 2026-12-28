@@ -53,7 +53,7 @@ class HomePage extends StatelessWidget {
         AlertPreviewCard(
           alerts: demoAlerts,
           shown: 3,
-          onSeeAll: () => context.push('/audit'),
+          onSeeAll: () => context.push('/alerts'),
         ),
         const SizedBox(height: 12),
         HctAppear(

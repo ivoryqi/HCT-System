@@ -4,6 +4,7 @@ import '../app/motion.dart';
 import '../app/strings.dart';
 import '../app/theme/tokens.dart';
 import '../data/demo.dart';
+import 'alert_row.dart';
 import 'hct_card.dart';
 
 /// The alerts the home screen shows: the first few in the same order the
@@ -33,7 +34,11 @@ class AlertPreviewCard extends StatelessWidget {
         children: [
           for (var i = 0; i < visible.length; i++) ...[
             if (i > 0) Divider(height: 1, color: colors.border),
-            _AlertRow(alert: visible[i], order: i),
+            HctAppear(
+              order: i,
+              step: HctMotion.rowStagger,
+              child: AlertRow(alert: visible[i]),
+            ),
           ],
           if (rest > 0) ...[
             Divider(height: 1, color: colors.border),
@@ -55,89 +60,6 @@ class AlertPreviewCard extends StatelessWidget {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-/// One place maps a severity to a colour, so the audit screen can reuse it
-/// when it grows the same badges.
-Color _accent(HctPalette colors, AlertSeverity severity) => switch (severity) {
-      // one caution colour only: anything with a date problem is the
-      // danger family, and only the informational alert is blue
-      AlertSeverity.expired ||
-      AlertSeverity.overdue ||
-      AlertSeverity.soon =>
-        colors.danger,
-      AlertSeverity.upcoming => colors.info,
-    };
-
-class _AlertRow extends StatelessWidget {
-  const _AlertRow({required this.alert, required this.order});
-
-  final DemoAlert alert;
-  final int order;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final accent = _accent(colors, alert.severity);
-
-    return HctAppear(
-      order: order,
-      step: HctMotion.rowStagger,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 11),
-        child: Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: accent.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(alert.icon, size: 17, color: accent),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    alert.title,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: colors.text,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    alert.meta,
-                    style: TextStyle(fontSize: 11, color: colors.muted),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: accent.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text(
-                alert.badge,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  color: accent,
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

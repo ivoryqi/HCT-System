@@ -72,6 +72,28 @@ void main() {
     );
   });
 
+  testWidgets('alerts, light', (tester) async {
+    await _pump(tester, mode: ThemeMode.light, tab: 'home');
+    await tester.tap(find.textContaining('شوف'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/alerts_light.png'),
+    );
+  });
+
+  testWidgets('alerts resolved tab, light', (tester) async {
+    await _pump(tester, mode: ThemeMode.light, tab: 'home');
+    await tester.tap(find.textContaining('شوف'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('اتظبطت'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/alerts_resolved_light.png'),
+    );
+  });
+
   testWidgets('workers, light', (tester) async {
     await _pump(tester, mode: ThemeMode.light, tab: 'العمال');
     await expectLater(
