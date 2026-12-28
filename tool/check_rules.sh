@@ -1,12 +1,17 @@
 #!/usr/bin/env sh
 # Three rules, enforced instead of remembered.
-# Run from the app folder: sh ../tool/check_rules.sh
+# Run it from anywhere: sh tool/check_rules.sh
 #
 # Each check separates "no matches" (a pass) from "the check could not
 # run" (a failure), because a grep that errors looks exactly like a
 # clean codebase if you only look at the exit code.
 set -u
 fail=0
+
+# Find the app folder from the script's own location, so a run from the
+# wrong directory cannot pass by finding no files to check.
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
+cd "$here/../app" || { echo "cannot find the app folder next to $here"; exit 1; }
 
 check() {
   label="$1"
