@@ -54,7 +54,7 @@ class HctPalette extends ThemeExtension<HctPalette> {
     danger: Color(0xFFB91C1C),
     info: Color(0xFF0369A1),
     infoTint: Color(0xFFE0F2FE),
-    background: Color(0xFFF5F8FC),
+    background: Color(0xFFF3F6FA),
     surface: Color(0xFFFFFFFF),
     raised: Color(0xFFF1F5F9),
     border: Color(0xFFD9E5F6),

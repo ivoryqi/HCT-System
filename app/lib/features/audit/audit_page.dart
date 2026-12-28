@@ -56,12 +56,15 @@ class _AuditPageState extends State<AuditPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            height: 52,
+            height: 56,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(
-                horizontal: HctTokens.pagePadding,
-                vertical: 10,
+              padding: const EdgeInsets.fromLTRB(
+                HctTokens.pagePadding,
+                // the chips need air under the header's hairline
+                12,
+                HctTokens.pagePadding,
+                10,
               ),
               children: [
                 for (final (value, label) in _filters)
