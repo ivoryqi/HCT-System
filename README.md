@@ -1,7 +1,16 @@
-# HCT backend, Phase 0 and 1
+# HCT
 
-The database and the data layer under the Windows console and the
-Android app. No screens beyond one temporary check page.
+The app: a Flutter front end for the office console and the field
+phones, the data layer under it, and the database schema from Phase 0
+and 1.
+
+The interface is built to the approved v6 prototype: the tab bar with
+the arch indicator, the flat dissolve between tabs, blocks that pop in
+as they arrive, light and dark from one token file.
+
+The database is deliberately out of scope for now. The screens render
+demo fixtures; the repositories that talk to the project are written
+and analysed but not wired.
 
 Built from the HCT build spec (Phases 0 and 1). Where this code and the
 spec disagree, the section at the bottom says which and why.
@@ -18,11 +27,14 @@ local/
   0010_fixtures.sql two accounts for the tests
   run.py            apply everything to a real Postgres and run the tests
 app/
+  assets/fonts/     IBM Plex Sans Arabic, four weights, bundled
+  lib/app/          tokens, theme, motion, strings, format, session
   lib/core/         Failure, Result, the error mapper
-  lib/app/          session, strings, theme mode and its repository
-  lib/features/     users, audit, settings, auth: domain and data
-  lib/backend_check_page.dart   temporary screen that exercises the layer
-  test/             unit tests for the mapper, the filter and the page type
+  lib/features/     shell, home, workers, clients, more, plus users,
+                    audit, settings and auth: domain and data
+  lib/widgets/      card, action card, stat tile, person row, chip
+  lib/data/demo.dart fixtures for review, replaced when the project lands
+  test/             unit tests, and golden renders of four screens
 tool/check_rules.sh three rules enforced by grep: colour, duration, Arabic text
 ```
 
@@ -52,15 +64,19 @@ The tests assert, they do not print. Each one raises on failure, so a
 green run means the refusal happened, not that a query returned
 something.
 
-## Verify the app layer
+## Verify the app
 
 ```
 cd app
 flutter pub get
-flutter analyze
-flutter test
-sh ../tool/check_rules.sh
+flutter analyze            # clean on Flutter 3.47.9
+flutter test               # unit tests plus four golden renders
+sh ../tool/check_rules.sh  # colour, duration and Arabic-text rules
 ```
+
+The goldens are real renders at 390x844 with the real font, written to
+`test/goldens/`: home light, home dark, workers, more. Regenerate with
+`flutter test --update-goldens` after a deliberate visual change.
 
 Then, with a project and an account:
 
@@ -84,6 +100,9 @@ Delete it when the shell lands.
   version the plan pins.
 - Nine Dart unit tests pass, covering the error mapper, the audit
   filter parameters and the page type.
+- The interface renders correctly at phone size, checked by eye in the
+  goldens: Arabic right to left, Latin digits, the arch on the active
+  tab, the hero card, the stat row and the dark palette.
 - `admin-users` typechecks with `tsc --strict` against the real
   `@supabase/supabase-js` types (`npx tsc -p tools-tsconfig.json`).
 

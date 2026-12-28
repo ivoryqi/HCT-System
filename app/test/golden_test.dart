@@ -1,0 +1,98 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hct/app/theme/theme_mode.dart';
+import 'package:hct/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Renders the app at phone size with the real font, so the layout can
+/// be looked at without a device. Run with:
+///   flutter test --update-goldens
+Future<void> _loadIcons() async {
+  final file = File(
+    '/tmp/fl/flutter/bin/cache/artifacts/material_fonts/'
+    'MaterialIcons-Regular.otf',
+  );
+  if (!file.existsSync()) return;
+  final loader = FontLoader('MaterialIcons')
+    ..addFont(Future<ByteData>.value(
+      ByteData.sublistView(file.readAsBytesSync()),
+    ));
+  await loader.load();
+}
+
+Future<void> _loadFonts() async {
+  final loader = FontLoader('IBM Plex Sans Arabic');
+  for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+    final bytes = File('assets/fonts/IBMPlexSansArabic-$weight.ttf')
+        .readAsBytesSync();
+    loader.addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
+  }
+  await loader.load();
+}
+
+Future<void> _pump(
+  WidgetTester tester, {
+  required ThemeMode mode,
+  required String tab,
+}) async {
+  SharedPreferences.setMockInitialValues({});
+  tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+  tester.view.devicePixelRatio = 2;
+  addTearDown(tester.view.reset);
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [deviceThemeModeProvider.overrideWithValue(mode)],
+      child: const HctApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+
+  if (tab != 'home') {
+    await tester.tap(find.text(tab));
+    await tester.pumpAndSettle();
+  }
+}
+
+void main() {
+  setUpAll(() async {
+    await _loadFonts();
+    await _loadIcons();
+  });
+
+  testWidgets('home, light', (tester) async {
+    await _pump(tester, mode: ThemeMode.light, tab: 'home');
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/home_light.png'),
+    );
+  });
+
+  testWidgets('workers, light', (tester) async {
+    await _pump(tester, mode: ThemeMode.light, tab: 'العمال');
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/workers_light.png'),
+    );
+  });
+
+  testWidgets('more, light', (tester) async {
+    await _pump(tester, mode: ThemeMode.light, tab: 'المزيد');
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/more_light.png'),
+    );
+  });
+
+  testWidgets('home, dark', (tester) async {
+    await _pump(tester, mode: ThemeMode.dark, tab: 'home');
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/home_dark.png'),
+    );
+  });
+}

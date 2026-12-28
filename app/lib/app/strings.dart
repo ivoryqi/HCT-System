@@ -2,13 +2,58 @@
 abstract final class S {
   static const appTitle = 'هوم كير طنطا';
 
-  static const signIn = 'تسجيل الدخول';
+  // tabs
+  static const tabHome = 'الرئيسية';
+  static const tabWorkers = 'العمال';
+  static const tabClients = 'العملاء';
+  static const tabMore = 'المزيد';
+
+  // home
+  static const goodMorning = 'صباح الخير';
+  static const goodEvening = 'مساء الخير';
+  static String homeHeadline(String name, int count) =>
+      '$name، عندك $count حاجات محتاجة مراجعة';
+  static const newEntry = 'إدخال جديد';
+  static const newEntrySub = 'عميل، عاملة، تعيين، تبديل أو دفعة';
+  static const reviewRecords = 'مراجعة السجلات';
+  static const reviewRecordsSub = 'تعديل تواريخ التعيين بسبب مكتوب';
+  static const statNewClients = 'عملاء جدد';
+  static const statPayments = 'دفعات سجلتها';
+  static const statAssignments = 'تعيين جديد';
+  static const sectionRecent = 'آخر اللي عملته';
+  static const badgeNew = 'جديد';
+  static const liveIn = 'مقيمة';
+  static const notLiveIn = 'غير مقيمة';
+  static String contractsCount(int n) => '$n عقد';
+  static const all = 'الكل';
+  static const notifications = 'الإشعارات';
+
+  // workers and clients
+  static const searchHint = 'بحث بالاسم أو الموبايل';
+  static const statusActive = 'شغالة';
+  static const statusAvailable = 'متاحة';
+  static const statusWaiting = 'في انتظار';
+  static const workersEmpty = 'مفيش عمال بهذا البحث. جرّب اسم تاني.';
+  static const clientsEmpty = 'مفيش عملاء بهذا البحث. جرّب اسم تاني.';
+
+  // more
+  static const appearance = 'المظهر';
   static const signOut = 'تسجيل الخروج';
+  static const themeLight = 'فاتح';
+  static const themeDark = 'غامق';
+  static const themeSystem = 'حسب النظام';
+
+  // roles
+  static const roleAdmin = 'مدير';
+  static const roleEmployee = 'موظف';
+  static const noRole = 'بلا صلاحية';
+
+  // auth and errors
+  static const signIn = 'تسجيل الدخول';
   static const email = 'البريد الإلكتروني';
   static const password = 'كلمة المرور';
   static const save = 'حفظ التعديل';
   static const retry = 'إعادة المحاولة';
-
   static const notAllowed = 'ليس لديك صلاحية لهذا الإجراء.';
   static const notFound = 'لم يتم العثور على السجل.';
   static const noConnection =
@@ -18,25 +63,20 @@ abstract final class S {
   static const reasonRequired = 'اكتب سبب التغيير أولاً.';
   static const badCredentials = 'البريد أو كلمة المرور غير صحيحة.';
 
+  // empty states
   static const noResults = 'لا نتائج بهذه الفلاتر. جرّب فلتراً أوسع.';
   static const auditEmpty = 'لا توجد تغييرات مسجلة بعد.';
-
-  static const roleAdmin = 'مدير';
-  static const roleEmployee = 'موظف';
-  static const noRole = 'بلا صلاحية';
-  static const suspended = 'موقوف';
-  static const signedIn = 'تم تسجيل الدخول';
-  static const signedOut = 'تم تسجيل الخروج';
-
-  static const accounts = 'الحسابات';
-  static const appearance = 'الوضع';
   static const unitAccount = 'حساب';
   static const unitChange = 'تغيير مسجل';
+
+  static const signedIn = 'تم تسجيل الدخول';
+  static const signedOut = 'تم تسجيل الخروج';
+  static const accounts = 'الحسابات';
   static const settingsTitle = 'الإعدادات';
   static const auditTitle = 'سجل التغييرات';
 
-  /// A count is always the number the query returned, never a
-  /// length computed in the app.
+  /// A count is always the number the query returned, never a length
+  /// computed in the app.
   static String count(String n, String unit) => '$n $unit';
 
   static String settingsLine(int swap, int warranty, int documents) =>
