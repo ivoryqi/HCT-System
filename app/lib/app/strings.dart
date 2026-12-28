@@ -16,6 +16,20 @@ abstract final class S {
   static const soon = 'قريباً';
   static const home = 'الرئيسية';
   static const noAccess = 'مش مسموح';
+  static const recordName = 'الاسم';
+  static const recordSpeciality = 'التخصص';
+  static const recordArea = 'المنطقة';
+  static const recordContracts = 'العقود';
+  static const recordStatus = 'الحالة';
+  static const recordLiveIn = 'الإقامة';
+  static const recordType = 'النوع';
+  static const recordWhen = 'الوقت';
+  static const recordClose = 'إغلاق';
+  static const recordReadOnly = 'قراءة فقط، من البيانات التجريبية';
+  static const kindPayment = 'دفعة';
+  static const kindClient = 'عميل جديد';
+  static const kindSwap = 'تبديل';
+  static const kindAssignment = 'تعديل تعيين';
 
   // home
   static const goodMorning = 'صباح الخير';

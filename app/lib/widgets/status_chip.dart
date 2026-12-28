@@ -4,6 +4,14 @@ import '../app/strings.dart';
 import '../app/theme/tokens.dart';
 import '../data/demo.dart';
 
+/// The word for a status, in one place so a chip and a record sheet can
+/// never call the same state by two names.
+String workerStatusLabel(WorkerStatus status) => switch (status) {
+      WorkerStatus.active => S.statusActive,
+      WorkerStatus.available => S.statusAvailable,
+      WorkerStatus.waiting => S.statusWaiting,
+    };
+
 /// Status is never colour alone: the chip always carries its word.
 class StatusChip extends StatelessWidget {
   const StatusChip({super.key, required this.status});
@@ -13,22 +21,13 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final (label, fg, bg) = switch (status) {
-      WorkerStatus.active => (
-          S.statusActive,
-          colors.success,
-          colors.successTint,
-        ),
-      WorkerStatus.available => (
-          S.statusAvailable,
-          colors.info,
-          colors.infoTint,
-        ),
-      WorkerStatus.waiting => (
-          S.statusWaiting,
-          colors.warning,
-          colors.raised,
-        ),
+    final label = workerStatusLabel(status);
+    final (fg, bg) = switch (status) {
+      WorkerStatus.active => (colors.success, colors.successTint),
+      WorkerStatus.available => (colors.info, colors.infoTint),
+      // waiting is a state, not a warning: neutral, so nothing on this
+      // screen competes with the one caution colour
+      WorkerStatus.waiting => (colors.muted, colors.raised),
     };
 
     return Container(

@@ -12,8 +12,9 @@ class StatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
 
-    return Expanded(
-      child: Container(
+    // the tile sizes itself; the row decides the width, so a caller can
+    // put it in a grid cell or a plain row without a nested Expanded
+    return Container(
         // tight: a tile is two short lines, not a panel
         padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 8),
         decoration: BoxDecoration(
@@ -21,8 +22,8 @@ class StatTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(HctTokens.radiusCard),
           border: Border.all(color: colors.border),
         ),
-        child: Column(
-          children: [
+      child: Column(
+        children: [
             Text(
               value,
               style: TextStyle(
@@ -42,8 +43,7 @@ class StatTile extends StatelessWidget {
                 height: 1.3,
               ),
             ),
-          ],
-        ),
+        ],
       ),
     );
   }

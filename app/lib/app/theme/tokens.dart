@@ -14,7 +14,6 @@ class HctPalette extends ThemeExtension<HctPalette> {
     required this.onPrimary,
     required this.success,
     required this.successTint,
-    required this.warning,
     required this.danger,
     required this.info,
     required this.infoTint,
@@ -32,7 +31,6 @@ class HctPalette extends ThemeExtension<HctPalette> {
   final Color onPrimary;
   final Color success;
   final Color successTint;
-  final Color warning;
   final Color danger;
   final Color info;
   final Color infoTint;
@@ -50,7 +48,6 @@ class HctPalette extends ThemeExtension<HctPalette> {
     onPrimary: Color(0xFFFFFFFF),
     success: Color(0xFF15803D),
     successTint: Color(0xFFDCFCE7),
-    warning: Color(0xFFB45309),
     danger: Color(0xFFB91C1C),
     info: Color(0xFF0369A1),
     infoTint: Color(0xFFE0F2FE),
@@ -70,7 +67,6 @@ class HctPalette extends ThemeExtension<HctPalette> {
     onPrimary: Color(0xFF101A2C),
     success: Color(0xFF4ADE80),
     successTint: Color(0xFF14301F),
-    warning: Color(0xFFFBBF24),
     danger: Color(0xFFF87171),
     info: Color(0xFF60A5FA),
     infoTint: Color(0xFF122437),

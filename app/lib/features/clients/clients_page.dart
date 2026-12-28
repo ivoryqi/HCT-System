@@ -6,6 +6,8 @@ import '../../app/theme/tokens.dart';
 import '../../data/demo.dart';
 import '../../widgets/hct_card.dart';
 import '../../widgets/person_row.dart';
+import '../../widgets/status_chip.dart';
+import '../../widgets/record_sheet.dart';
 
 class ClientsPage extends StatefulWidget {
   const ClientsPage({super.key});
@@ -83,6 +85,20 @@ class _ClientsPageState extends State<ClientsPage> {
                           detail: '${client.area} · '
                               '${S.contractsCount(client.contracts)}',
                           status: client.status,
+                          onTap: () => showRecordSheet(
+                            context,
+                            title: client.name,
+                            subtitle: client.area,
+                            // the area is the subtitle, so the fields carry
+                            // what it does not say
+                            fields: [
+                              (
+                                S.recordContracts,
+                                S.contractsCount(client.contracts)
+                              ),
+                              (S.recordStatus, workerStatusLabel(client.status)),
+                            ],
+                          ),
                         ),
                       ),
                     );

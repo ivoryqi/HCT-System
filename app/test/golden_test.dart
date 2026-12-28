@@ -125,6 +125,16 @@ void main() {
     );
   });
 
+  testWidgets('worker record, light', (tester) async {
+    await _pump(tester, mode: ThemeMode.light, tab: 'العمال');
+    await tester.tap(find.byType(InkWell).at(3));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/worker_record_light.png'),
+    );
+  });
+
   testWidgets('more, light', (tester) async {
     await _pump(tester, mode: ThemeMode.light, tab: 'المزيد');
     await expectLater(

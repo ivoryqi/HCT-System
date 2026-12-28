@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/format/hct_format.dart';
+import '../../app/labels.dart';
 import '../../app/motion.dart';
 import '../../app/strings.dart';
 import '../../app/theme/tokens.dart';
@@ -10,6 +11,8 @@ import '../../widgets/action_card.dart';
 import '../../widgets/alert_preview_card.dart';
 import '../../widgets/hct_card.dart';
 import '../../widgets/section_header.dart';
+import '../../widgets/record_sheet.dart';
+import '../../widgets/row_button.dart';
 import '../../widgets/stat_tile.dart';
 
 class HomePage extends StatelessWidget {
@@ -67,39 +70,21 @@ class HomePage extends StatelessWidget {
               style: TextStyle(fontSize: 11, color: colors.muted),
             ),
           ),
-          if (wide)
-            Column(
-              children: [
-                for (var row = 0; row < 2; row++) ...[
-                  if (row > 0) const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      for (var col = 0; col < 2; col++) ...[
-                        if (col > 0) const SizedBox(width: 8),
-                        if (row * 2 + col < stats.length)
-                          StatTile(
-                            value: stats[row * 2 + col].value,
-                            label: stats[row * 2 + col].label,
-                          )
-                        else
-                          // keeps a lone third tile the same width as the
-                          // pair above it instead of stretching it
-                          const Spacer(),
-                      ],
-                    ],
-                  ),
-                ],
-              ],
-            )
-          else
-            Row(
+          // three figures, three equal cells: no hole to read as a
+          // broken 2x2, and the same grid in both layouts
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final (i, stat) in stats.indexed) ...[
                   if (i > 0) const SizedBox(width: 8),
-                  StatTile(value: stat.value, label: stat.label),
+                  Expanded(
+                    child: StatTile(value: stat.value, label: stat.label),
+                  ),
                 ],
               ],
             ),
+          ),
         ],
       ),
     );
@@ -135,7 +120,6 @@ class HomePage extends StatelessWidget {
         ),
         SizedBox(height: wide ? 18 : 14),
         if (wide)
-          // alerts take the wide column, the figures shrink beside them
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -195,9 +179,20 @@ class _ActivityRow extends StatelessWidget {
     return HctAppear(
       order: order,
       step: HctMotion.rowStagger,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(
+      child: RowButton(
+        onTap: () => showRecordSheet(
+          context,
+          title: activity.title,
+          subtitle: activity.meta,
+          fields: [
+            (S.recordType, activityKindLabel(activity.kind)),
+            (S.recordWhen, HctFormat.dateShort(activity.time)),
+          ],
+        ),
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Row(
           children: [
             Expanded(
               child: Column(
@@ -237,6 +232,7 @@ class _ActivityRow extends StatelessWidget {
                 ),
               ),
           ],
+        ),
         ),
       ),
     );

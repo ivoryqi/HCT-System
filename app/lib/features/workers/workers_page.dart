@@ -6,6 +6,8 @@ import '../../app/theme/tokens.dart';
 import '../../data/demo.dart';
 import '../../widgets/hct_card.dart';
 import '../../widgets/person_row.dart';
+import '../../widgets/status_chip.dart';
+import '../../widgets/record_sheet.dart';
 
 class WorkersPage extends StatefulWidget {
   const WorkersPage({super.key});
@@ -83,6 +85,20 @@ class _WorkersPageState extends State<WorkersPage> {
                           detail: '${worker.speciality} · '
                               '${worker.liveIn ? S.liveIn : S.notLiveIn}',
                           status: worker.status,
+                          onTap: () => showRecordSheet(
+                            context,
+                            title: worker.name,
+                            subtitle: worker.speciality,
+                            // the speciality is already the subtitle, so it
+                            // is not repeated as a field
+                            fields: [
+                              (
+                                S.recordLiveIn,
+                                worker.liveIn ? S.liveIn : S.notLiveIn
+                              ),
+                              (S.recordStatus, workerStatusLabel(worker.status)),
+                            ],
+                          ),
                         ),
                       ),
                     );
