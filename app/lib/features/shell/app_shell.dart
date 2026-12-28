@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/motion.dart';
 import '../../app/strings.dart';
+import '../../data/demo.dart';
 import '../../app/theme/tokens.dart';
 import '../clients/clients_page.dart';
 import '../home/home_page.dart';
@@ -55,7 +56,7 @@ class _AppShellState extends ConsumerState<AppShell> {
               ),
             ),
             const Spacer(),
-            _NotificationBell(count: 4),
+            _NotificationBell(count: demoAlerts.length),
             const SizedBox(width: 4),
           ],
         ),

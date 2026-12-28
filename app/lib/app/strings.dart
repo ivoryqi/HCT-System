@@ -26,6 +26,11 @@ abstract final class S {
   static const statAssignments = 'تعيين جديد';
   static const sectionRecent = 'آخر اللي عملته';
   static const badgeNew = 'جديد';
+  static String seeOthers(int n) => 'شوف الـ$n كمان';
+  static const alertsTitle = 'التنبيهات';
+  static const alertsNeedsAction = 'محتاجة إجراء';
+  static const alertsResolved = 'اتظبطت';
+  static const statPeriod = 'ديسمبر · الشهر ده';
   static const liveIn = 'مقيمة';
   static const notLiveIn = 'غير مقيمة';
   static String contractsCount(int n) => '$n عقد';

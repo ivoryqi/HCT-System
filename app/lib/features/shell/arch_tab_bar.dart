@@ -83,7 +83,8 @@ class _TabItem extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(HctTokens.radius),
+      // a 44px target even on a short bar
+      child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
@@ -104,7 +105,7 @@ class _TabItem extends StatelessWidget {
                         child: Icon(
                           spec.activeIcon,
                           size: 22,
-                          color: colors.onPrimary,
+                          color: colors.primary,
                         ),
                       ),
                     ),
@@ -121,13 +122,14 @@ class _TabItem extends StatelessWidget {
             child: Text(
               spec.label,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: active ? FontWeight.w600 : FontWeight.w500,
                 color: active ? colors.primary : colors.muted,
               ),
             ),
           ),
         ],
+      ),
       ),
     );
   }

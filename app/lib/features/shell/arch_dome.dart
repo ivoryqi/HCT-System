@@ -4,6 +4,9 @@ import '../../app/theme/tokens.dart';
 
 /// The active tab's shape: a dome seated on the bar, with deliberately
 /// uneven bottom corners so it reads as drawn rather than constructed.
+///
+/// Flat, per the approved revision: one accent tint, no gradient, no sheen,
+/// no shadow. The shape is the only thing carrying the selection.
 class ArchDome extends StatelessWidget {
   const ArchDome({
     super.key,
@@ -23,49 +26,19 @@ class ArchDome extends StatelessWidget {
     return SizedBox(
       width: width,
       height: height,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [colors.primary, colors.primaryHover],
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: colors.primary.withValues(alpha: 0.32),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-                borderRadius: BorderRadius.only(
-                  // the two top radii meet in the middle, so the top is a
-                  // single ellipse rather than two rounded corners
-                  topLeft: Radius.elliptical(width / 2, height * 0.88),
-                  topRight: Radius.elliptical(width / 2, height * 0.88),
-                  bottomLeft: const Radius.circular(11),
-                  bottomRight: const Radius.circular(8),
-                ),
-              ),
-            ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.primaryTint,
+          borderRadius: BorderRadius.only(
+            // the two top radii meet in the middle, so the top is a
+            // single ellipse rather than two rounded corners
+            topLeft: Radius.elliptical(width / 2, height * 0.88),
+            topRight: Radius.elliptical(width / 2, height * 0.88),
+            bottomLeft: const Radius.circular(11),
+            bottomRight: const Radius.circular(8),
           ),
-          // the sheen: a soft light on the top-left of the dome
-          Positioned(
-            left: 6,
-            top: 4,
-            width: width * 0.42,
-            height: height * 0.34,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.onPrimary.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(999),
-              ),
-            ),
-          ),
-          Center(child: child),
-        ],
+        ),
+        child: Center(child: child),
       ),
     );
   }

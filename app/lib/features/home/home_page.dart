@@ -7,6 +7,7 @@ import '../../app/strings.dart';
 import '../../app/theme/tokens.dart';
 import '../../data/demo.dart';
 import '../../widgets/action_card.dart';
+import '../../widgets/alert_preview_card.dart';
 import '../../widgets/hct_card.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/stat_tile.dart';
@@ -39,7 +40,7 @@ class HomePage extends StatelessWidget {
         HctAppear(
           order: 1,
           child: Text(
-            S.homeHeadline(demoUser.name.split(' ').first, 3),
+            S.homeHeadline(demoUser.name.split(' ').first, demoAlerts.length),
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
@@ -48,7 +49,13 @@ class HomePage extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
+        AlertPreviewCard(
+          alerts: demoAlerts,
+          shown: 3,
+          onSeeAll: () => context.push('/audit'),
+        ),
+        const SizedBox(height: 12),
         HctAppear(
           order: 2,
           child: ActionCard(
@@ -72,15 +79,29 @@ class HomePage extends StatelessWidget {
         const SizedBox(height: 14),
         HctAppear(
           order: 4,
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (var i = 0; i < demoStats.length; i++) ...[
-                if (i > 0) const SizedBox(width: 8),
-                StatTile(
-                  value: demoStats[i].value,
-                  label: demoStats[i].label,
+              // the tiles need their period, or a bare number says nothing
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6, right: 2),
+                child: Text(
+                  S.statPeriod,
+                  textAlign: TextAlign.start,
+                  style: TextStyle(fontSize: 11, color: colors.muted),
                 ),
-              ],
+              ),
+              Row(
+                children: [
+                  for (var i = 0; i < demoStats.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    StatTile(
+                      value: demoStats[i].value,
+                      label: demoStats[i].label,
+                    ),
+                  ],
+                ],
+              ),
             ],
           ),
         ),

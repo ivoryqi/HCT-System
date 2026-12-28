@@ -244,3 +244,63 @@ final demoAudit = <DemoAuditEvent>[
     after: {'start_date': '2026-12-03'},
   ),
 ];
+
+/// How urgent an alert is. Expired and over-limit items come first on
+/// every screen that lists them, so the order never depends on the data.
+enum AlertSeverity { expired, overdue, soon, upcoming }
+
+class DemoAlert {
+  const DemoAlert({
+    required this.title,
+    required this.meta,
+    required this.badge,
+    required this.severity,
+    required this.icon,
+  });
+
+  final String title;
+  final String meta;
+  final String badge;
+  final AlertSeverity severity;
+  final IconData icon;
+}
+
+/// Sorted the way the audit screen sorts: expired, then over the limit,
+/// then the ones with a date close by, then the informational ones.
+final demoAlerts = <DemoAlert>[
+  const DemoAlert(
+    title: 'عاملة مستندها انتهى',
+    meta: 'سعاد إبراهيم الشرقاوي، انتهى 18 ديسمبر',
+    badge: 'منتهي',
+    severity: AlertSeverity.expired,
+    icon: Icons.badge_outlined,
+  ),
+  const DemoAlert(
+    title: 'عقد عدّى حد التبديلات',
+    meta: 'عقد #1021، طارق السيد الجندي، 4 من حد 3',
+    badge: 'تجاوز',
+    severity: AlertSeverity.overdue,
+    icon: Icons.warning_amber_rounded,
+  ),
+  const DemoAlert(
+    title: 'فيش جنائي قرب ينتهي',
+    meta: 'عبير حسن قنديل، ينتهي 11 يناير',
+    badge: '15 يوم',
+    severity: AlertSeverity.soon,
+    icon: Icons.badge_outlined,
+  ),
+  const DemoAlert(
+    title: 'ضمان عقد قرب ينتهي',
+    meta: 'عقد #1038، سمير عبد الحميد',
+    badge: '9 أيام',
+    severity: AlertSeverity.soon,
+    icon: Icons.description_outlined,
+  ),
+  const DemoAlert(
+    title: 'عميل هيتحول لـ«حالي»',
+    meta: 'سارة محمد الشلبي، يبدأ 1 يناير',
+    badge: 'قريب',
+    severity: AlertSeverity.upcoming,
+    icon: Icons.event_available_outlined,
+  ),
+];
