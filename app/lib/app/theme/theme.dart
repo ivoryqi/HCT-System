@@ -40,13 +40,43 @@ class HctTheme {
           minimumSize: const Size.fromHeight(HctTokens.control),
           backgroundColor: p.primary,
           foregroundColor: p.onPrimary,
-          textStyle: const TextStyle(
+          // built from the base text theme, so the family comes with it:
+          // a bare TextStyle here silently falls back to the platform font
+          textStyle: base.textTheme.labelLarge?.copyWith(
             fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(HctTokens.radius),
           ),
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          textStyle: WidgetStatePropertyAll(
+            base.textTheme.labelLarge?.copyWith(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(HctTokens.radius),
+            ),
+          ),
+          // the design's selected state is the primary fill, not the
+          // default M3 tonal wash, so it matches the audit filter chips
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? p.primary
+                : p.surface,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? p.onPrimary
+                : p.text,
+          ),
+          side: WidgetStatePropertyAll(BorderSide(color: p.border)),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(

@@ -56,7 +56,7 @@ class HomePage extends StatelessWidget {
             title: S.newEntry,
             subtitle: S.newEntrySub,
             primary: true,
-            onTap: () {},
+            onTap: () => context.push('/new'),
           ),
         ),
         const SizedBox(height: 10),

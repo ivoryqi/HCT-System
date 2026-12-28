@@ -81,6 +81,38 @@ abstract final class S {
   static const actor = 'بواسطة';
   static const noReason = 'بدون سبب مكتوب';
   static const filterHint = 'تصفية بالسجل';
+
+  // entry hub
+  static const entryTitle = 'إدخال جديد';
+  static const entryClient = 'عميل جديد';
+  static const entryClientSub = 'بيانات العميل والعنوان';
+  static const entryWorker = 'عاملة جديدة';
+  static const entryWorkerSub = 'بيانات العاملة والتخصص';
+  static const entryAssign = 'تعيين';
+  static const entryAssignSub = 'ربط عاملة بعقد';
+  static const entrySwap = 'تبديل';
+  static const entrySwapSub = 'إغلاق تعيين وفتح آخر';
+  static const entryPayment = 'دفعة';
+  static const entryPaymentSub = 'تسجيل مبلغ على عقد';
+  static const comingSoon = 'قريباً';
+
+  // payment form
+  static const paymentTitle = 'تسجيل دفعة';
+  static const contractNumber = 'رقم العقد';
+  static const amount = 'المبلغ';
+  static const method = 'طريقة الدفع';
+  static const methodCash = 'نقدي';
+  static const methodWallet = 'محفظة';
+  static const methodBank = 'تحويل';
+  static const paymentDate = 'التاريخ';
+  static const note = 'ملاحظة';
+  static const noteOptional = 'ملاحظة، اختياري';
+  static const savePayment = 'حفظ الدفعة';
+  static const paymentSaved = 'تم تسجيل الدفعة';
+  static const required = 'هذا الحقل مطلوب.';
+  static const amountInvalid = 'اكتب مبلغاً أكبر من صفر.';
+  static const amountTooLarge = 'المبلغ كبير بشكل غير معتاد. راجعه.';
+  static const currencyShort = 'ج.م';
   static const unitAccount = 'حساب';
   static const unitChange = 'تغيير مسجل';
 
