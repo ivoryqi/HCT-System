@@ -1,0 +1,22 @@
+name: hct
+description: Home Care Tanta office app. Windows console and Android field app.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.9.0 <4.0.0'
+  flutter: '>=3.47.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  supabase_flutter: 2.18.6
+  flutter_riverpod: 3.5.0
+  flutter_secure_storage: 11.2.0
+  shared_preferences: 2.5.6
+  intl: 0.20.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 6.0.0

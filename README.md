@@ -1,0 +1,121 @@
+# HCT backend, Phase 0 and 1
+
+The database and the data layer under the Windows console and the
+Android app. No screens beyond one temporary check page.
+
+Built from the HCT build spec (Phases 0 and 1). Where this code and the
+spec disagree, the section at the bottom says which and why.
+
+## Layout
+
+```
+supabase/
+  migrations/       0001 to 0008, applied in order
+  functions/        admin-users: the only place the secret key lives
+  tests/            010 to 015, plain SQL, run with ON_ERROR_STOP
+local/
+  0000_shim.sql     auth schema, roles, auth.uid() for running outside Supabase
+  0010_fixtures.sql two accounts for the tests
+  run.py            apply everything to a real Postgres and run the tests
+app/
+  lib/core/         Failure, Result, the error mapper
+  lib/app/          session, strings, theme mode and its repository
+  lib/features/     users, audit, settings, auth: domain and data
+  lib/backend_check_page.dart   temporary screen that exercises the layer
+  test/             unit tests for the mapper, the filter and the page type
+tool/check_rules.sh three rules enforced by grep: colour, duration, Arabic text
+```
+
+## Verify the database
+
+```
+pip install pgserver          # a bundled Postgres, no server to manage
+python3 local/run.py
+```
+
+It creates a fresh database, applies the shim, the eight migrations and
+the fixtures, then runs the six test files. It exits non-zero on the
+first failure. Output on a clean run:
+
+```
+schema
+  ok  local/0000_shim.sql
+  ok  supabase/migrations/0001_init.sql
+  ... 0002 to 0008 ...
+tests
+  ok  supabase/tests/010_employee_cannot_read_money.sql
+  ... 011 to 015 ...
+all migrations applied, all tests passed
+```
+
+The tests assert, they do not print. Each one raises on failure, so a
+green run means the refusal happened, not that a query returned
+something.
+
+## Verify the app layer
+
+```
+cd app
+flutter pub get
+flutter analyze
+flutter test
+sh ../tool/check_rules.sh
+```
+
+Then, with a project and an account:
+
+```
+flutter run -d windows \
+  --dart-define=SUPABASE_URL=https://<ref>.supabase.co \
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=<publishable key>
+```
+
+The check page signs in, then reads the users list, the settings row
+and the audit page, and prints what came back or which failure it hit.
+Delete it when the shell lands.
+
+## What was verified, and how
+
+- All eight migrations apply to a real PostgreSQL 16 with no error.
+- All six SQL test files pass, and they bite: replacing the audit
+  policy with `using (true)` makes 010 fail with "employee saw 4 audit
+  rows".
+- `flutter analyze` is clean on Flutter 3.47.9 and Dart 3.13.7, the
+  version the plan pins.
+- Nine Dart unit tests pass, covering the error mapper, the audit
+  filter parameters and the page type.
+- `admin-users` typechecks with `tsc --strict` against the real
+  `@supabase/supabase-js` types (`npx tsc -p tools-tsconfig.json`).
+
+## What is not verified
+
+- The Windows build. There is no Windows machine here, so the app has
+  never been compiled for it, only analyzed.
+- Anything that needs a real Supabase project: GoTrue, PostgREST, the
+  token hook registration and the Edge Function runtime. The schema
+  runs on plain Postgres; the HTTP layer around it has not run at all.
+- The signed-in flows end to end, for the same reason.
+
+## Decisions taken while building
+
+- `gen_random_uuid()` is used from core Postgres, so the migrations do
+  not depend on the pgcrypto extension being installed.
+- `list_users()` and `audit_page()` are new since the spec. PostgREST
+  cannot read `auth.users`, and the audit count has to come from the
+  same query as the page, so both became functions rather than client
+  queries.
+- `audit_row()` derives the entity id from `id` or `user_id`. The spec
+  version read only `id`, which is null for `user_roles`, and the insert
+  would have failed on a not-null column. Caught by running it.
+- Dart models are plain immutable classes with `fromJson` instead of
+  freezed, because code generation needs the SDK and the generated files
+  cannot be produced without it. Swapping to freezed later is mechanical.
+- `publishableKey` is used instead of `anonKey`, which the SDK has
+  deprecated.
+- Deactivating an account cannot revoke that user's existing token: the
+  admin API can only sign out the caller. The window is closed by a
+  short JWT expiry (900s, set per project), and the function returns
+  `claimWindowSeconds` so the UI can say so.
+- The design tokens and the motion file are not here yet. They belong to
+  the UI slice, and `tool/check_rules.sh` already enforces their rules
+  for the day they land.
