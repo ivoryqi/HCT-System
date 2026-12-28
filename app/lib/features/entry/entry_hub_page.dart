@@ -37,11 +37,13 @@ const _entries = <_Entry>[
     icon: Icons.assignment_turned_in_outlined,
     title: S.entryAssign,
     subtitle: S.entryAssignSub,
+    route: '/assign',
   ),
   _Entry(
     icon: Icons.swap_horiz,
     title: S.entrySwap,
     subtitle: S.entrySwapSub,
+    route: '/swap',
   ),
   _Entry(
     icon: Icons.receipt_long,

@@ -4,10 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../features/alerts/alerts_page.dart';
 import '../features/audit/audit_page.dart';
+import '../features/entry/assign_page.dart';
 import '../features/entry/entry_hub_page.dart';
 import '../features/entry/new_client_page.dart';
 import '../features/entry/new_worker_page.dart';
 import '../features/entry/payment_page.dart';
+import '../features/entry/swap_page.dart';
 import '../features/shell/app_shell.dart';
 import 'motion.dart';
 
@@ -42,6 +44,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/worker/new',
         pageBuilder: (context, state) =>
             _push(context, state, const NewWorkerPage(), motion),
+      ),
+      GoRoute(
+        path: '/assign',
+        pageBuilder: (context, state) =>
+            _push(context, state, const AssignPage(), motion),
+      ),
+      GoRoute(
+        path: '/swap',
+        pageBuilder: (context, state) =>
+            _push(context, state, const SwapPage(), motion),
       ),
       GoRoute(
         path: '/payment',

@@ -6,6 +6,7 @@ import '../../app/theme/tokens.dart';
 import '../../data/demo.dart';
 import '../../widgets/hct_card.dart';
 import '../../widgets/person_row.dart';
+import '../../widgets/record_table.dart';
 import '../../widgets/status_chip.dart';
 import '../../widgets/record_sheet.dart';
 
@@ -27,6 +28,8 @@ class _WorkersPageState extends State<WorkersPage> {
           w.speciality.contains(_query.trim());
     }).toList();
 
+    final wide = MediaQuery.sizeOf(context).width >= 900;
+
     return Column(
       children: [
         Padding(
@@ -46,6 +49,45 @@ class _WorkersPageState extends State<WorkersPage> {
             ),
           ),
         ),
+        if (wide)
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
+              child: RecordTable(
+                emptyLabel: S.workersEmpty,
+                columns: const [
+                  RecordColumn(S.fieldName, flex: 3),
+                  RecordColumn(S.fieldProfession, flex: 2),
+                  RecordColumn(S.fieldResidency, flex: 2),
+                  RecordColumn(S.recordStatus, flex: 2, align: TextAlign.end),
+                ],
+                rows: [
+                  for (final worker in matches)
+                    RecordTableRow(
+                      onTap: () => showRecordSheet(
+                        context,
+                        title: worker.name,
+                        subtitle: worker.speciality,
+                        fields: [
+                          (
+                            S.recordLiveIn,
+                            worker.liveIn ? S.liveIn : S.notLiveIn
+                          ),
+                          (S.recordStatus, workerStatusLabel(worker.status)),
+                        ],
+                      ),
+                      cells: [
+                        CellText(worker.name, strong: true),
+                        CellText(worker.speciality),
+                        CellText(worker.liveIn ? S.liveIn : S.notLiveIn),
+                        StatusChip(status: worker.status),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          )
+        else
         Expanded(
           child: matches.isEmpty
               ? Center(

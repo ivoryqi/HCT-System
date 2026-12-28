@@ -6,6 +6,7 @@ import '../../app/theme/tokens.dart';
 import '../../data/demo.dart';
 import '../../widgets/hct_card.dart';
 import '../../widgets/person_row.dart';
+import '../../widgets/record_table.dart';
 import '../../widgets/status_chip.dart';
 import '../../widgets/record_sheet.dart';
 
@@ -27,6 +28,8 @@ class _ClientsPageState extends State<ClientsPage> {
           c.area.contains(_query.trim());
     }).toList();
 
+    final wide = MediaQuery.sizeOf(context).width >= 900;
+
     return Column(
       children: [
         Padding(
@@ -46,6 +49,45 @@ class _ClientsPageState extends State<ClientsPage> {
             ),
           ),
         ),
+        if (wide)
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
+              child: RecordTable(
+                emptyLabel: S.clientsEmpty,
+                columns: const [
+                  RecordColumn(S.fieldName, flex: 3),
+                  RecordColumn(S.fieldArea, flex: 2),
+                  RecordColumn(S.recordContracts, flex: 2),
+                  RecordColumn(S.recordStatus, flex: 2, align: TextAlign.end),
+                ],
+                rows: [
+                  for (final client in matches)
+                    RecordTableRow(
+                      onTap: () => showRecordSheet(
+                        context,
+                        title: client.name,
+                        subtitle: client.area,
+                        fields: [
+                          (
+                            S.recordContracts,
+                            S.contractsCount(client.contracts)
+                          ),
+                          (S.recordStatus, workerStatusLabel(client.status)),
+                        ],
+                      ),
+                      cells: [
+                        CellText(client.name, strong: true),
+                        CellText(client.area),
+                        CellText(S.contractsCount(client.contracts)),
+                        StatusChip(status: client.status),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          )
+        else
         Expanded(
           child: matches.isEmpty
               ? Center(

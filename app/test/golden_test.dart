@@ -58,7 +58,11 @@ Future<void> _pump(
   }
 }
 
-Future<void> _pumpDesktop(WidgetTester tester, {required ThemeMode mode}) async {
+Future<void> _pumpDesktop(
+  WidgetTester tester, {
+  required ThemeMode mode,
+  String? tab,
+}) async {
   SharedPreferences.setMockInitialValues({});
   tester.view.physicalSize = const Size(1440, 900);
   tester.view.devicePixelRatio = 1;
@@ -71,6 +75,11 @@ Future<void> _pumpDesktop(WidgetTester tester, {required ThemeMode mode}) async 
     ),
   );
   await tester.pumpAndSettle();
+
+  if (tab != null) {
+    await tester.tap(find.text(tab));
+    await tester.pumpAndSettle();
+  }
 }
 
 void main() {
@@ -92,6 +101,22 @@ void main() {
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/desktop_home_light.png'),
+    );
+  });
+
+  testWidgets('desktop workers table, light', (tester) async {
+    await _pumpDesktop(tester, mode: ThemeMode.light, tab: 'العمال');
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/desktop_workers_light.png'),
+    );
+  });
+
+  testWidgets('desktop clients table, light', (tester) async {
+    await _pumpDesktop(tester, mode: ThemeMode.light, tab: 'العملاء');
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/desktop_clients_light.png'),
     );
   });
 
