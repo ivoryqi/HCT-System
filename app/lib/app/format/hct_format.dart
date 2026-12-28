@@ -9,6 +9,7 @@ abstract final class HctFormat {
   static final _short = DateFormat('dd/MM/yyyy', 'en');
   static final _time = DateFormat('h:mm a', 'ar');
   static final _weekday = DateFormat('EEEE d MMMM y', 'ar');
+  static final _month = DateFormat('MMMM', 'ar');
 
   static String integer(num value) => _int.format(value);
 
@@ -20,6 +21,9 @@ abstract final class HctFormat {
       _toLatin(_weekday.format(date));
 
   static String dateShort(DateTime date) => _short.format(date);
+
+  /// The month on its own, for a caption that scopes a count.
+  static String monthName(DateTime date) => _toLatin(_month.format(date));
 
   static String timeOfDay(DateTime date) => _toLatin(_time.format(date));
 

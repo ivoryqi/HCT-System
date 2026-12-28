@@ -63,8 +63,12 @@ class AlertPreviewCard extends StatelessWidget {
 /// One place maps a severity to a colour, so the audit screen can reuse it
 /// when it grows the same badges.
 Color _accent(HctPalette colors, AlertSeverity severity) => switch (severity) {
-      AlertSeverity.expired || AlertSeverity.overdue => colors.danger,
-      AlertSeverity.soon => colors.warning,
+      // one caution colour only: anything with a date problem is the
+      // danger family, and only the informational alert is blue
+      AlertSeverity.expired ||
+      AlertSeverity.overdue ||
+      AlertSeverity.soon =>
+        colors.danger,
       AlertSeverity.upcoming => colors.info,
     };
 

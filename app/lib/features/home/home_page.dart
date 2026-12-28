@@ -86,19 +86,16 @@ class HomePage extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 6, right: 2),
                 child: Text(
-                  S.statPeriod,
+                  S.statPeriod(HctFormat.monthName(now)),
                   textAlign: TextAlign.start,
                   style: TextStyle(fontSize: 11, color: colors.muted),
                 ),
               ),
               Row(
                 children: [
-                  for (var i = 0; i < demoStats.length; i++) ...[
+                  for (final (i, stat) in demoStatsFor(now).indexed) ...[
                     if (i > 0) const SizedBox(width: 8),
-                    StatTile(
-                      value: demoStats[i].value,
-                      label: demoStats[i].label,
-                    ),
+                    StatTile(value: stat.value, label: stat.label),
                   ],
                 ],
               ),

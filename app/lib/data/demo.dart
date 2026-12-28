@@ -35,18 +35,24 @@ class DemoClient {
   final WorkerStatus status;
 }
 
+/// What kind of thing happened. The stat tiles count these, so a tile can
+/// never show a number the fixture list does not contain.
+enum DemoActivityKind { client, payment, swap, assignment }
+
 class DemoActivity {
   const DemoActivity({
     required this.title,
     required this.meta,
     required this.time,
     required this.isNew,
+    required this.kind,
   });
 
   final String title;
   final String meta;
   final DateTime time;
   final bool isNew;
+  final DemoActivityKind kind;
 }
 
 class DemoStat {
@@ -145,32 +151,113 @@ const demoClients = <DemoClient>[
   ),
 ];
 
-final demoStats = <DemoStat>[
-  DemoStat(value: '2', label: 'عميل جديد', icon: Icons.person_add_alt_1),
-  DemoStat(value: '4', label: 'دفعة سجلتها', icon: Icons.receipt_long),
-  DemoStat(value: '1', label: 'تعيين جديد', icon: Icons.assignment_turned_in),
-];
-
 final demoActivities = <DemoActivity>[
   DemoActivity(
     title: 'تعديل تاريخ تعيين، عقد #1042',
     meta: 'بسبب مكتوب، 4:42 م',
     time: DateTime(2026, 12, 27, 16, 42),
     isNew: true,
+    kind: DemoActivityKind.assignment,
   ),
   DemoActivity(
     title: 'دفعة على عقد #1042',
     meta: 'مسجلة، 3:10 م',
     time: DateTime(2026, 12, 27, 15, 10),
     isNew: false,
+    kind: DemoActivityKind.payment,
   ),
   DemoActivity(
     title: 'عميل جديد، منى عبد الرحمن',
     meta: 'سيدي سالم، 11:05 ص',
     time: DateTime(2026, 12, 27, 11, 5),
     isNew: false,
+    kind: DemoActivityKind.client,
+  ),
+  DemoActivity(
+    title: 'تبديل: شيماء جمال الدين',
+    meta: 'عقد #1021، امبارح 11:37 ص',
+    time: DateTime(2026, 12, 26, 11, 37),
+    isNew: false,
+    kind: DemoActivityKind.swap,
+  ),
+  DemoActivity(
+    title: 'دفعة على عقد #1038',
+    meta: 'مسجلة، 26 ديسمبر',
+    time: DateTime(2026, 12, 26, 9, 20),
+    isNew: false,
+    kind: DemoActivityKind.payment,
+  ),
+  DemoActivity(
+    title: 'عميل جديد: سارة محمد الشلبي',
+    meta: 'متعاقد في الانتظار، 24 ديسمبر',
+    time: DateTime(2026, 12, 24, 17, 5),
+    isNew: false,
+    kind: DemoActivityKind.client,
+  ),
+  DemoActivity(
+    title: 'دفعة على عقد #1042',
+    meta: 'مسجلة، 22 ديسمبر',
+    time: DateTime(2026, 12, 22, 14, 40),
+    isNew: false,
+    kind: DemoActivityKind.payment,
+  ),
+  DemoActivity(
+    title: 'تبديل: رحاب عبد الفتاح منصور',
+    meta: 'عقد #1031، 18 ديسمبر',
+    time: DateTime(2026, 12, 18, 10, 15),
+    isNew: false,
+    kind: DemoActivityKind.swap,
+  ),
+  DemoActivity(
+    title: 'عميل جديد: عادل رشاد النجار',
+    meta: 'متعاقد في الانتظار، 12 ديسمبر',
+    time: DateTime(2026, 12, 12, 13, 0),
+    isNew: false,
+    kind: DemoActivityKind.client,
+  ),
+  DemoActivity(
+    title: 'دفعة على عقد #1021',
+    meta: 'مسجلة، 5 ديسمبر',
+    time: DateTime(2026, 12, 5, 12, 30),
+    isNew: false,
+    kind: DemoActivityKind.payment,
+  ),
+  // November, so the month filter on the stat tiles has something to exclude
+  DemoActivity(
+    title: 'دفعة على عقد #1019',
+    meta: 'مسجلة، 28 نوفمبر',
+    time: DateTime(2026, 11, 28, 15, 45),
+    isNew: false,
+    kind: DemoActivityKind.payment,
   ),
 ];
+
+/// The tiles for one month, counted from the activity list. Nothing here is
+/// a literal: if the fixtures change, the tiles move with them.
+List<DemoStat> demoStatsFor(DateTime month) {
+  int count(DemoActivityKind kind) => demoActivities
+      .where((a) => a.kind == kind)
+      .where((a) => a.time.year == month.year && a.time.month == month.month)
+      .length;
+
+  return [
+    DemoStat(
+      value: '${count(DemoActivityKind.client)}',
+      label: 'عملاء جداد',
+      icon: Icons.person_add_alt_1,
+    ),
+    DemoStat(
+      value: '${count(DemoActivityKind.payment)}',
+      label: 'دفعات مسجلة',
+      icon: Icons.receipt_long,
+    ),
+    DemoStat(
+      value: '${count(DemoActivityKind.swap)}',
+      label: 'تبديلات',
+      icon: Icons.swap_horiz,
+    ),
+  ];
+}
 
 class DemoAuditEvent {
   const DemoAuditEvent({
