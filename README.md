@@ -128,6 +128,22 @@ Delete it when the shell lands.
 
 ## Decisions taken while building
 
+### The brand mark is neutral, never crimson
+
+The mark he saw in red was the prototype's desktop logo. He has since said
+it sits too close to the danger reds and fights the blue, so the mark is
+neutral ink from here: the same colour as body text, on the tint when it
+needs a tile. Red is reserved for something that needs acting on, and blue
+for something that can be pressed. No screen in the mobile build carries a
+mark yet; this is the rule for the first one that does.
+
+### Trend figures carry one colour or none
+
+A percentage up and a count up were green and grey in the prototype. When
+the tiles grow trend lines they take the one success colour, and every
+change that is good reads the same way, or the lines stay plain. The
+current tiles have no trend text, so nothing is inconsistent today.
+
 - `gen_random_uuid()` is used from core Postgres, so the migrations do
   not depend on the pgcrypto extension being installed.
 - `list_users()` and `audit_page()` are new since the spec. PostgREST
