@@ -104,7 +104,8 @@ button{font-family:inherit; font-size:inherit; cursor:pointer}
 .figure .l{font-size:11px; color:var(--muted)}
 
 /* ---------- alerts ---------- */
-.alerts .head{display:flex; align-items:center; gap:8px; padding:12px 14px 10px}
+.alerts .head{display:block; padding:12px 14px 10px}
+.alerts .head .note{display:block; margin-top:2px}
 .alerts .head h2{font-size:14px; font-weight:700; margin:0}
 .row{display:flex; align-items:center; gap:10px; padding:11px 14px; border-top:1px solid var(--border)}
 .row:first-of-type{border-top:0}
@@ -173,16 +174,19 @@ table.rec tbody tr:focus-visible{outline:2px solid var(--primary); outline-offse
 .phone .figures{grid-template-columns:repeat(3,1fr)}
 
 /* ---------- sheets and pages ---------- */
-.scrim{position:fixed; inset:0; background:rgba(15,23,42,.28); display:none; align-items:center; justify-content:center; padding:20px; z-index:40}
+.scrim{position:fixed; inset:0; background:rgba(15,23,42,.42); display:none; align-items:center; justify-content:center; padding:20px; z-index:40}
 .scrim.open{display:flex}
 .sheet{width:min(520px,100%); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-card);
-  padding:16px; max-height:82vh; overflow:auto}
+  padding:20px 22px; max-height:82vh; overflow:auto}
 .sheet h3{margin:0; font-size:15px; font-weight:700}
 .sheet .sub{font-size:12px; color:var(--muted); margin-top:2px}
-.sheet dl{display:grid; grid-template-columns:96px 1fr; gap:8px 0; margin:14px 0 0}
+.sheet dl{display:grid; grid-template-columns:110px 1fr; gap:0; margin:16px 0 0}
+.sheet dl>div{display:contents}
+.sheet dt,.sheet dd{padding:9px 0; border-top:1px solid var(--border)}
+.sheet dt:first-of-type,.sheet dd:first-of-type{border-top:0}
 .sheet dt{font-size:12px; color:var(--muted)}
 .sheet dd{margin:0; font-size:13px; font-weight:600}
-.sheet .foot{display:flex; gap:10px; margin-top:16px}
+.sheet .foot{display:flex; gap:10px; margin-top:18px}
 .sheet .foot .btn{flex:1; justify-content:center}
 .page{display:none}
 .page.on{display:block}
@@ -204,7 +208,7 @@ textarea.fi{min-height:64px; resize:vertical}
 .toast.open{display:flex}
 .toast button{border:0; background:transparent; color:var(--primary-tint); font-weight:700; font-size:12px}
 .signed-out{display:none}
-.signed-out.on{display:grid; place-items:center; min-height:70vh}
+.signed-out.on{display:grid; place-items:center; min-height:calc(100vh - 62px)}
 .login{width:min(380px,100%); padding:22px}
 </style>
 </head>
@@ -346,11 +350,17 @@ const chip=k=>`<span class="pill ${STATUS[k][1]}">${STATUS[k][0]}</span>`;
 const openAlerts=()=>ALERTS.filter(a=>!dismissed.has(a.id));
 const titles={dashboard:'لوحة المتابعة',workers:'العمال',clients:'العملاء',audit:'سجل العمليات',alerts:'التنبيهات',more:'المزيد',entry:'إدخال جديد',payment:'تسجيل دفعة','client-new':'عميل جديد','worker-new':'عاملة جديدة',assign:'تعيين عاملة',swap:'تبديل عاملة'};
 
-function setMode(m){mode=m;document.getElementById('m-desktop').setAttribute('aria-pressed',m==='desktop');
+function setMode(m){
+  mode=m;
+  document.getElementById('m-desktop').setAttribute('aria-pressed',m==='desktop');
   document.getElementById('m-phone').setAttribute('aria-pressed',m==='phone');
-  document.getElementById('shell').style.display=m==='desktop'?'flex':'none';
-  document.getElementById('phonewrap').style.display=m==='desktop'?'none':'grid';
-  render();}
+  // the gate decides whether the app is on screen at all; the mode only
+  // decides which of the two shells shows it
+  document.getElementById('shell').style.display=(signedIn&&m==='desktop')?'flex':'none';
+  document.getElementById('phonewrap').style.display=(signedIn&&m==='phone')?'grid':'none';
+  document.getElementById('signin').classList.toggle('on',!signedIn);
+  if(signedIn) render();
+}
 function go(v){view=v;if(mode!=='desktop')setMode('desktop');render();}
 function pgo(v){pview=v;if(mode!=='phone')setMode('phone');render();}
 function render(){renderDesktop();renderPhone();document.getElementById('bell').textContent=openAlerts().length;
@@ -564,17 +574,9 @@ function signIn(){
   bad('em',!(em.value.includes('@')&&em.value.includes('.')));
   bad('pw',pw.value.length<8);
   if(!ok)return;
-  signedIn=true; document.getElementById('signin').classList.remove('on');
-  document.getElementById('shell').style.display=mode==='desktop'?'flex':'none';
-  document.getElementById('phonewrap').style.display=mode==='phone'?'grid':'none';
-  render();
+  signedIn=true; setMode(mode);
 }
-function signOut(){
-  signedIn=false;
-  document.getElementById('signin').classList.add('on');
-  document.getElementById('shell').style.display='none';
-  document.getElementById('phonewrap').style.display='none';
-}
+function signOut(){ signedIn=false; setMode(mode); }
 function filterTable(id){
   const q=document.getElementById(id).value.trim();
   document.querySelectorAll(`#${id}-table tbody tr`).forEach(tr=>{
