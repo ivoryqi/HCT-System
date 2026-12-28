@@ -38,6 +38,17 @@ app/
 tool/check_rules.sh three rules enforced by grep: colour, duration, Arabic text
 ```
 
+## Push it
+
+```sh
+sh tool/push.sh
+```
+
+It pushes `master` to the repo's `main` branch. The token is not in this
+repository: the vault copies it into the sandbox as a private file and the
+script reads it through a throwaway helper it deletes on exit. Point
+`HCT_REPO` or `HCT_TOKEN_FILE` elsewhere to push somewhere else.
+
 ## Verify the database
 
 ```
