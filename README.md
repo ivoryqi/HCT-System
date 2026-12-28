@@ -15,6 +15,30 @@ and analysed but not wired.
 Built from the HCT build spec (Phases 0 and 1). Where this code and the
 spec disagree, the section at the bottom says which and why.
 
+
+## Phase 1: what is here
+
+The app runs on Windows first and reflows down to a phone. Above 900px it is
+a rail of destinations and a wide body; below it, the tab bar and the phone
+layout.
+
+Built and working in the app: a sign-in gate, the dashboard (headline,
+alerts, the two entry actions, the period figures, the activity feed), the
+workers and clients tables with a search and a read-only record sheet, the
+change log with its filters, the alerts screen with its needs-action and
+resolved split and a local dismiss, the entry hub, and the five forms (new
+client, new worker, assign, swap, payment) with their validation.
+
+**Not built, on purpose.** There is no database and no server. The forms
+validate and then say, in words, that nothing was recorded. The session is a
+local flag and the sign-in screen says so. The rail lists the destinations
+that do not exist yet and tags them قريباً rather than accepting a tap that
+goes nowhere.
+
+`docs/prototype.html` is a single file that opens from disk with no server
+and mirrors what the app does, desktop first with the phone as a second
+mode. It is the thing to click through when a Windows build is not to hand.
+
 ## Layout
 
 ```

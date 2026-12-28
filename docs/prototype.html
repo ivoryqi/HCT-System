@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>هوم كير طنطا · المرحلة الأولى</title>
+<style>
+:root{
+  --bg:#F3F6FA; --surface:#FFFFFF; --raised:#F1F5F9; --border:#D9E5F6;
+  --text:#0F172A; --muted:#475569; --primary:#1D4ED8; --primary-hover:#1E40AF;
+  --primary-tint:#E7EDFC; --on-primary:#FFFFFF;
+  --success:#15803D; --success-tint:#DCFCE7; --info:#0369A1; --info-tint:#E0F2FE;
+  --danger:#B91C1C; --danger-tint:rgba(185,28,28,.10);
+  --radius:12px; --radius-card:16px;
+}
+:root[data-theme="dark"]{
+  --bg:#0B1220; --surface:#161F31; --raised:#1E2A40; --border:#33415C;
+  --text:#E8EEF9; --muted:#94A3B8; --primary:#9DBBFF; --primary-hover:#B7CEFF;
+  --primary-tint:#1B2A4A; --on-primary:#101A2C;
+  --success:#4ADE80; --success-tint:#14301F; --info:#60A5FA; --info-tint:#122437;
+  --danger:#F87171; --danger-tint:rgba(248,113,113,.14);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,Arial,sans-serif;
+  font-size:13px; line-height:1.45; -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit; font-size:inherit; cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- the switcher that sits outside the app ---------- */
+.chrome{display:flex; align-items:center; gap:10px; padding:14px 20px 6px}
+.chrome .who{color:var(--muted); font-size:11px; margin-inline-start:auto}
+.modes{display:inline-flex; background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:3px}
+.modes button{border:0; background:transparent; color:var(--muted); padding:7px 14px; border-radius:999px; font-size:12px; font-weight:600}
+.modes button[aria-pressed="true"]{background:var(--primary); color:var(--on-primary)}
+
+/* ---------- desktop shell ---------- */
+.shell{display:flex; min-height:calc(100vh - 62px); margin:0 20px 20px;
+  background:var(--bg); border:1px solid var(--border); border-radius:18px; overflow:hidden}
+.rail{width:236px; flex:0 0 236px; background:var(--surface); border-inline-start:1px solid var(--border); display:flex; flex-direction:column}
+.brand{display:flex; align-items:center; gap:10px; padding:18px 16px; border-bottom:1px solid var(--border)}
+.brand .mark{width:36px;height:36px;border-radius:11px;background:var(--raised);display:grid;place-items:center;
+  font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--text)}
+.brand .name{font-size:13px;font-weight:700}
+.brand .sub{font-size:11px;color:var(--muted)}
+.nav{padding:8px 10px; display:flex; flex-direction:column; gap:2px}
+.nav button{display:flex; align-items:center; gap:10px; height:40px; padding:0 10px; border:0; border-radius:10px;
+  background:transparent; color:var(--text); text-align:start; font-size:12.5px; font-weight:500; transition:background .15s ease}
+.nav button:hover:not(.off){background:var(--raised)}
+.nav button:focus-visible{outline:2px solid var(--primary); outline-offset:1px}
+.nav button[aria-current="page"]{background:var(--primary-tint); color:var(--primary); font-weight:600}
+.nav button.off{color:var(--muted); cursor:default}
+.nav .soon{margin-inline-start:auto; font-size:10px; color:var(--muted)}
+.nav .ico{width:18px;height:18px;display:grid;place-items:center;font-size:14px;opacity:.9}
+.rail .me{margin-top:auto; border-top:1px solid var(--border); padding:14px; display:flex; align-items:center; gap:10px}
+.avatar{width:30px;height:30px;border-radius:999px;background:var(--primary-tint);color:var(--primary);
+  display:grid;place-items:center;font-size:12px;font-weight:600}
+.me .n{font-size:12px;font-weight:600}
+.me .r{font-size:11px;color:var(--muted)}
+
+.main{flex:1; min-width:0; display:flex; flex-direction:column}
+.top{display:flex; align-items:center; gap:10px; padding:12px 20px; background:var(--surface); border-bottom:1px solid var(--border)}
+.crumb{font-size:12px; color:var(--muted)}
+.crumb b{color:var(--text); font-weight:600}
+.top .grow{flex:1}
+.btn{border-radius:var(--radius); border:1px solid var(--border); background:var(--surface); color:var(--text);
+  height:40px; padding:0 16px; font-size:12.5px; font-weight:600; display:inline-flex; align-items:center; gap:6px}
+.btn:hover{background:var(--raised)}
+.btn.primary{background:var(--primary); border-color:var(--primary); color:var(--on-primary)}
+.btn.primary:hover{background:var(--primary-hover)}
+.btn:focus-visible{outline:2px solid var(--primary); outline-offset:2px}
+.bell{position:relative; width:40px;height:40px;border:0;background:transparent;border-radius:10px;color:var(--muted);font-size:17px}
+.bell:hover{background:var(--raised)}
+.bell .dot{position:absolute; top:4px; inset-inline-start:4px; background:var(--danger); color:#fff;
+  font-size:9px; font-weight:700; border-radius:999px; padding:1px 4px; line-height:1.3}
+.view{flex:1; overflow:auto; padding:20px 24px 28px}
+
+/* ---------- shared bits ---------- */
+.card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-card); overflow:hidden}
+.greet{font-size:12px; color:var(--muted)}
+.h1{font-size:26px; font-weight:700; margin:6px 0 18px; overflow-wrap:anywhere}
+.h1.sm{font-size:22px; margin:6px 0 14px}
+.grid{display:grid; grid-template-columns:minmax(0,5fr) minmax(0,3fr); gap:16px; align-items:start}
+.side{display:flex; flex-direction:column; gap:14px}
+.action{display:flex; align-items:center; gap:12px; padding:16px; border-radius:var(--radius-card); border:1px solid var(--border);
+  background:var(--surface); width:100%; text-align:start}
+.action:hover{background:var(--raised)}
+.action:focus-visible{outline:2px solid var(--primary); outline-offset:2px}
+.action.primary{background:var(--primary); border-color:var(--primary); color:var(--on-primary)}
+.action.primary:hover{background:var(--primary-hover)}
+.action .t{font-size:14px; font-weight:600}
+.action .s{font-size:11px; opacity:.85}
+.action .chev{margin-inline-start:auto; opacity:.7}
+.tile-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:18px;
+  background:var(--primary-tint); color:var(--primary)}
+.action.primary .tile-icon{background:rgba(255,255,255,.16); color:#fff}
+.figcap{font-size:11px; color:var(--muted); margin-bottom:6px}
+.figures{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+.figure{padding:9px 8px; text-align:center}
+.figure .v{font-size:22px; font-weight:700}
+.figure .l{font-size:11px; color:var(--muted)}
+
+/* ---------- alerts ---------- */
+.alerts .head{display:flex; align-items:center; gap:8px; padding:12px 14px 10px}
+.alerts .head h2{font-size:14px; font-weight:700; margin:0}
+.row{display:flex; align-items:center; gap:10px; padding:11px 14px; border-top:1px solid var(--border)}
+.row:first-of-type{border-top:0}
+.row .ricon{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:15px; flex:0 0 32px}
+.row .body{flex:1; min-width:0}
+.row{min-width:0}
+.row .t{font-size:13px; font-weight:600}
+.row .m{font-size:11px; color:var(--muted)}
+.badge{font-size:10px; font-weight:600; padding:3px 8px; border-radius:999px; white-space:nowrap}
+.b-danger{background:var(--danger-tint); color:var(--danger)}
+.b-info{background:var(--info-tint); color:var(--info)}
+.b-success{background:var(--success-tint); color:var(--success)}
+.dismiss{border:0;background:transparent;color:var(--muted);width:44px;height:44px;border-radius:10px;
+  opacity:0; transition:opacity .15s ease, background .15s ease}
+.row:hover .dismiss, .dismiss:focus-visible{opacity:1}
+.dismiss:hover{background:var(--raised)}
+.dismiss:focus-visible{outline:2px solid var(--primary); outline-offset:-2px}
+.more-link{display:block; margin:2px 14px 10px auto; border:0; background:transparent; color:var(--primary);
+  font-size:12px; font-weight:600; min-height:44px; padding:0 8px}
+.more-link:focus-visible{outline:2px solid var(--primary); outline-offset:2px; border-radius:8px}
+.note{font-size:11px; color:var(--muted)}
+
+/* ---------- tables ---------- */
+.toolbar{display:flex; align-items:center; gap:10px; margin-bottom:12px}
+.search{flex:1; display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); height:42px; padding:0 12px; color:var(--muted)}
+.search input{border:0; outline:0; background:transparent; color:var(--text); font-family:inherit; font-size:13px; flex:1; min-width:0}
+.search:focus-within{outline:2px solid var(--primary); outline-offset:1px}
+table.rec{width:100%; border-collapse:separate; border-spacing:0; background:var(--surface);
+  border:1px solid var(--border); border-radius:var(--radius-card); overflow:hidden}
+table.rec th{background:var(--raised); color:var(--muted); font-size:11px; font-weight:600; text-align:start; padding:10px 14px}
+table.rec td{padding:10px 14px; border-top:1px solid var(--border); font-size:13px; color:var(--muted)}
+table.rec td.strong{color:var(--text); font-weight:600}
+table.rec tbody tr{cursor:pointer}
+table.rec tbody tr:hover td{background:var(--raised)}
+table.rec tbody tr:focus-visible{outline:2px solid var(--primary); outline-offset:-2px}
+.chips{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px}
+.chip{border:1px solid var(--border); background:var(--surface); color:var(--muted); border-radius:999px;
+  height:34px; padding:0 14px; font-size:12px; font-weight:600}
+.chip[aria-pressed="true"]{background:var(--primary); border-color:var(--primary); color:var(--on-primary)}
+.chip:focus-visible{outline:2px solid var(--primary); outline-offset:2px}
+.pill{display:inline-block; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:600}
+.p-active{background:var(--success-tint); color:var(--success)}
+.p-available{background:var(--info-tint); color:var(--info)}
+.p-waiting{background:var(--raised); color:var(--muted)}
+
+/* ---------- phone mode ---------- */
+.phone-wrap{display:grid; place-items:center; padding:10px 20px 40px}
+.phone{width:390px; height:780px; background:var(--surface); border:1px solid var(--border); border-radius:34px;
+  overflow:hidden; display:flex; flex-direction:column; box-shadow:0 20px 40px rgba(15,23,42,.10)}
+.phone .bar{display:flex; align-items:center; gap:8px; padding:12px 12px 10px; border-bottom:1px solid var(--border)}
+.phone .bar .title{font-size:15px; font-weight:600}
+.phone .bar .grow{flex:1}
+.phone .pbody{flex:1; min-width:0; overflow:auto; overflow-x:hidden; padding:12px 16px 24px}
+.phone .pbody>*{max-width:100%}
+.phone .tabbar{display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--border); background:var(--surface)}
+.tab{border:0; background:transparent; color:var(--muted); font-size:12px; font-weight:500; height:64px;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:2px; padding-bottom:8px}
+.tab .icw{position:relative; width:46px; height:28px; display:grid; place-items:center; margin-bottom:2px}
+.tab[aria-current="page"]{color:var(--primary); font-weight:600}
+.tab[aria-current="page"] .icw::before{content:""; position:absolute; inset:-8px 0 -8px 0; height:44px;
+  background:var(--primary-tint);
+  border-radius:50% 50% 24% 20% / 62% 58% 20% 18%}
+.tab .icw span{position:relative; font-size:18px}
+.tab:focus-visible{outline:2px solid var(--primary); outline-offset:-4px}
+.phone .figures{grid-template-columns:repeat(3,1fr)}
+
+/* ---------- sheets and pages ---------- */
+.scrim{position:fixed; inset:0; background:rgba(15,23,42,.28); display:none; align-items:center; justify-content:center; padding:20px; z-index:40}
+.scrim.open{display:flex}
+.sheet{width:min(520px,100%); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-card);
+  padding:16px; max-height:82vh; overflow:auto}
+.sheet h3{margin:0; font-size:15px; font-weight:700}
+.sheet .sub{font-size:12px; color:var(--muted); margin-top:2px}
+.sheet dl{display:grid; grid-template-columns:96px 1fr; gap:8px 0; margin:14px 0 0}
+.sheet dt{font-size:12px; color:var(--muted)}
+.sheet dd{margin:0; font-size:13px; font-weight:600}
+.sheet .foot{display:flex; gap:10px; margin-top:16px}
+.sheet .foot .btn{flex:1; justify-content:center}
+.page{display:none}
+.page.on{display:block}
+form.entry{max-width:520px}
+label.fl{display:block; font-size:12px; font-weight:600; color:var(--muted); margin:14px 0 6px}
+input.fi, textarea.fi, select.fi{width:100%; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  color:var(--text); font-family:inherit; font-size:14px; padding:12px 14px; outline:0}
+input.fi:focus, textarea.fi:focus, select.fi:focus{outline:2px solid var(--primary); outline-offset:1px}
+textarea.fi{min-height:64px; resize:vertical}
+.seg{display:inline-flex; border:1px solid var(--border); border-radius:var(--radius); overflow:hidden}
+.seg button{border:0; background:var(--surface); color:var(--text); height:40px; padding:0 16px; font-size:13px; font-weight:500;
+  border-inline-start:1px solid var(--border)}
+.seg button:first-child{border-inline-start:0}
+.seg button[aria-pressed="true"]{background:var(--primary); color:var(--on-primary); font-weight:600}
+.err{color:var(--danger); font-size:11px; margin-top:4px; display:none}
+.err.on{display:block}
+.toast{position:fixed; inset-inline-start:20px; bottom:20px; background:var(--text); color:var(--surface);
+  border-radius:12px; padding:12px 16px; font-size:12px; display:none; z-index:60; align-items:center; gap:12px}
+.toast.open{display:flex}
+.toast button{border:0; background:transparent; color:var(--primary-tint); font-weight:700; font-size:12px}
+.signed-out{display:none}
+.signed-out.on{display:grid; place-items:center; min-height:70vh}
+.login{width:min(380px,100%); padding:22px}
+</style>
+</head>
+<body>
+
+<div class="chrome">
+  <div class="modes" role="group" aria-label="طريقة العرض">
+    <button id="m-desktop" aria-pressed="true" onclick="setMode('desktop')">سطح المكتب</button>
+    <button id="m-phone" aria-pressed="false" onclick="setMode('phone')">الموبايل</button>
+  </div>
+  <div class="who">هوم كير طنطا · المرحلة الأولى · بيانات تجريبية</div>
+</div>
+
+<!-- ============ sign in ============ -->
+<div id="signin" class="signed-out">
+  <div class="card login">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="mark" style="width:36px;height:36px;border-radius:11px;background:var(--raised);display:grid;place-items:center;font-size:11px;font-weight:700">HCT</div>
+      <div style="font-size:15px;font-weight:700">هوم كير طنطا</div>
+    </div>
+    <label class="fl" for="em">البريد الإلكتروني</label>
+    <input class="fi" id="em" type="email" dir="ltr" placeholder="name@hct.eg">
+    <div class="err" id="em-err">اكتب بريد إلكتروني صحيح.</div>
+    <label class="fl" for="pw">كلمة المرور</label>
+    <input class="fi" id="pw" type="password" placeholder="8 حروف على الأقل">
+    <div class="err" id="pw-err">كلمة المرور 8 حروف على الأقل.</div>
+    <div style="margin-top:18px"><button class="btn primary" style="width:100%;justify-content:center" onclick="signIn()">تسجيل الدخول</button></div>
+    <div class="note" style="text-align:center;margin-top:10px">دخول تجريبي على الجهاز، مفيش سيرفر متصل</div>
+  </div>
+</div>
+
+<!-- ============ desktop shell ============ -->
+<div class="shell" id="shell">
+  <aside class="rail">
+    <div class="brand">
+      <div class="mark">HCT</div>
+      <div><div class="name">هوم كير طنطا</div><div class="sub">إدارة العمال والعملاء</div></div>
+    </div>
+    <nav class="nav">
+      <button data-view="dashboard" aria-current="page" onclick="go('dashboard')"><span class="ico">▦</span>لوحة المتابعة</button>
+      <button data-view="workers" onclick="go('workers')"><span class="ico">▤</span>العمال</button>
+      <button data-view="clients" onclick="go('clients')"><span class="ico">☰</span>العملاء</button>
+      <button class="off" disabled><span class="ico">▭</span>العقود<span class="soon">قريباً</span></button>
+      <button class="off" disabled><span class="ico">◫</span>التقارير<span class="soon">قريباً</span></button>
+      <button data-view="audit" onclick="go('audit')"><span class="ico">◷</span>سجل العمليات</button>
+      <button class="off" disabled><span class="ico">⚙</span>الإعدادات<span class="soon">قريباً</span></button>
+      <button data-view="more" onclick="go('more')"><span class="ico">⋯</span>المزيد</button>
+    </nav>
+    <div class="me">
+      <div class="avatar">أ</div>
+      <div><div class="n">أحمد عبد الله</div><div class="r">موظف</div></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="top">
+      <div class="crumb">الرئيسية / <b id="crumb">لوحة المتابعة</b></div>
+      <div class="grow"></div>
+      <button class="btn" onclick="go('entry')">إدخال جديد</button>
+      <button class="btn primary" onclick="go('payment')">تسجيل دفعة</button>
+      <button class="bell" onclick="go('alerts')" aria-label="الإشعارات">🔔<span class="dot" id="bell">5</span></button>
+    </div>
+    <div class="view" id="view"></div>
+  </div>
+</div>
+
+<!-- ============ phone mode ============ -->
+<div class="phone-wrap" id="phonewrap" style="display:none">
+  <div class="phone">
+    <div class="bar">
+      <button class="bell" aria-label="القائمة">☰</button>
+      <div class="grow"></div>
+      <div class="title">هوم كير طنطا</div>
+      <button class="bell" onclick="go('alerts')" aria-label="الإشعارات">🔔<span class="dot" id="bell-phone">5</span></button>
+    </div>
+    <div class="pbody" id="pview"></div>
+    <div class="tabbar">
+      <button class="tab" data-ptab="dashboard" aria-current="page" onclick="pgo('dashboard')"><span class="icw"><span>⌂</span></span>الرئيسية</button>
+      <button class="tab" data-ptab="workers" onclick="pgo('workers')"><span class="icw"><span>◔</span></span>العمال</button>
+      <button class="tab" data-ptab="clients" onclick="pgo('clients')"><span class="icw"><span>☰</span></span>العملاء</button>
+      <button class="tab" data-ptab="more" onclick="pgo('more')"><span class="icw"><span>⋯</span></span>المزيد</button>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast" id="toast"><span id="toast-text"></span><button onclick="undoDismiss()">رجّع</button></div>
+
+<script>
+/* ---------- data: the same fixtures the Flutter build renders ---------- */
+const WORKERS=[
+ ['نادية عبد العظيم محمد','رعاية مسنين','مقيمة','active'],
+ ['سعاد إبراهيم الشرقاوي','نظافة','غير مقيمة','available'],
+ ['هدى مصطفى عبد الله','رعاية أطفال','مقيمة','active'],
+ ['أمينة السيد فتحي','طبخ','غير مقيمة','active'],
+ ['شيماء جمال الدين','نظافة','غير مقيمة','active'],
+ ['رحاب عبد الفتاح منصور','رعاية أطفال','مقيمة','active'],
+ ['فاطمة رمضان السيد','نظافة','غير مقيمة','waiting']];
+const CLIENTS=[
+ ['سارة محمد الشلبي','سيدي سالم',1,'waiting'],
+ ['طارق السيد الجندي','المحلة',3,'active'],
+ ['منى فتحي السيد','طنطا',2,'active'],
+ ['سمير عبد الحميد','كفر الزيات',1,'active'],
+ ['عادل رشاد النجار','بسيون',1,'waiting'],
+ ['نهى إبراهيم عوض','سمنود',2,'active']];
+const AUDIT=[
+ ['27/12/2026','تغيير صلاحية','شيماء جمال الدين','ترقية بعد انتهاء فترة الاختبار','أحمد عبد الله','role_change'],
+ ['27/12/2026','تعديل','app_settings','تعديل حد التبديل بعد مراجعة العقود','أحمد عبد الله','update'],
+ ['27/12/2026','إضافة','منى عبد الرحمن','إضافة عميل جديد','أحمد عبد الله','insert'],
+ ['26/12/2026','أرشفة','#1038','العميل طلب إيقاف العقد','أحمد عبد الله','archive'],
+ ['25/12/2026','تعديل','#1042','تصحيح تاريخ البداية','أحمد عبد الله','update']];
+const ACTIVITIES=[
+ ['تعديل تاريخ تعيين، عقد #1042','بسبب مكتوب، 4:42 م','تعديل تعيين',true],
+ ['دفعة على عقد #1042','مسجلة، 3:10 م','دفعة',false],
+ ['عميل جديد، منى عبد الرحمن','سيدي سالم، 11:05 ص','عميل جديد',false],
+ ['تبديل: شيماء جمال الدين','عقد #1021، امبارح 11:37 ص','تبديل',false],
+ ['دفعة على عقد #1038','مسجلة، 26 ديسمبر','دفعة',false],
+ ['عميل جديد: سارة محمد الشلبي','متعاقد في الانتظار، 24 ديسمبر','عميل جديد',false],
+ ['دفعة على عقد #1042','مسجلة، 22 ديسمبر','دفعة',false],
+ ['تبديل: رحاب عبد الفتاح منصور','عقد #1031، 18 ديسمبر','تبديل',false],
+ ['عميل جديد: عادل رشاد النجار','متعاقد في الانتظار، 12 ديسمبر','عميل جديد',false],
+ ['دفعة على عقد #1021','مسجلة، 5 ديسمبر','دفعة',false]];
+let ALERTS=[
+ {id:'a1',t:'عاملة مستندها انتهى',m:'سعاد إبراهيم الشرقاوي، انتهى 18 ديسمبر',b:'منتهي',k:'danger',i:'▣',sev:0},
+ {id:'a2',t:'عقد عدّى حد التبديلات',m:'عقد #1021، طارق السيد الجندي، 4 من حد 3',b:'تجاوز',k:'danger',i:'⚠',sev:1},
+ {id:'a3',t:'فيش جنائي قرب ينتهي',m:'عبير حسن قنديل، ينتهي 11 يناير',b:'15 يوم',k:'danger',i:'▣',sev:2},
+ {id:'a4',t:'ضمان عقد قرب ينتهي',m:'عقد #1038، سمير عبد الحميد',b:'9 أيام',k:'danger',i:'▤',sev:2},
+ {id:'a5',t:'عميل هيتحول لـ«حالي»',m:'سارة محمد الشلبي، يبدأ 1 يناير',b:'قريب',k:'info',i:'▦',sev:3}];
+const RESOLVED=[{id:'r1',t:'ضمان عقد اتجدد',m:'عقد #1031، اتظبط 27 ديسمبر',b:'اتظبط',k:'success',i:'✓',sev:4}];
+const STATS=[['3','عملاء جداد'],['4','دفعات مسجلة'],['2','تبديلات']];
+const STATUS={active:['شغالة','p-active'],available:['متاحة','p-available'],waiting:['في انتظار','p-waiting']};
+let dismissed=new Set(), lastDismissed=null, mode='desktop', view='dashboard', pview='dashboard',
+    signedIn=false, auditFilter='all', showResolved=false, theme='light';
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const chip=k=>`<span class="pill ${STATUS[k][1]}">${STATUS[k][0]}</span>`;
+const openAlerts=()=>ALERTS.filter(a=>!dismissed.has(a.id));
+const titles={dashboard:'لوحة المتابعة',workers:'العمال',clients:'العملاء',audit:'سجل العمليات',alerts:'التنبيهات',more:'المزيد',entry:'إدخال جديد',payment:'تسجيل دفعة','client-new':'عميل جديد','worker-new':'عاملة جديدة',assign:'تعيين عاملة',swap:'تبديل عاملة'};
+
+function setMode(m){mode=m;document.getElementById('m-desktop').setAttribute('aria-pressed',m==='desktop');
+  document.getElementById('m-phone').setAttribute('aria-pressed',m==='phone');
+  document.getElementById('shell').style.display=m==='desktop'?'flex':'none';
+  document.getElementById('phonewrap').style.display=m==='desktop'?'none':'grid';
+  render();}
+function go(v){view=v;if(mode!=='desktop')setMode('desktop');render();}
+function pgo(v){pview=v;if(mode!=='phone')setMode('phone');render();}
+function render(){renderDesktop();renderPhone();document.getElementById('bell').textContent=openAlerts().length;
+  const bp=document.getElementById('bell-phone'); if(bp)bp.textContent=openAlerts().length;}
+/* ---------- shared blocks ---------- */
+function alertRows(list, opts={}){
+  return list.map(a=>`<div class="row">
+    <div class="ricon b-${a.k}">${a.i}</div>
+    <div class="body"><div class="t">${esc(a.t)}</div><div class="m">${esc(a.m)}</div></div>
+    <span class="badge b-${a.k}">${esc(a.b)}</span>
+    <button class="dismiss" aria-label="إخفاء" onclick="dismissAlert('${a.id}')">✕</button>
+  </div>`).join('');
+}
+function figures(){return `<div class="figcap">ديسمبر · الشهر ده</div><div class="figures">
+  ${STATS.map(([v,l])=>`<div class="card figure"><div class="v num">${v}</div><div class="l">${l}</div></div>`).join('')}</div>`;}
+function actionCards(){return `
+  <button class="action primary" onclick="go('entry')"><span class="tile-icon">＋</span>
+    <span><span class="t">إدخال جديد</span><br><span class="s">عميل، عاملة، تعيين، تبديل أو دفعة</span></span><span class="chev">‹</span></button>
+  <div style="height:10px"></div>
+  <button class="action" onclick="go('audit')"><span class="tile-icon">▤</span>
+    <span><span class="t">مراجعة السجلات</span><br><span class="s">تعديل تواريخ التعيين بسبب مكتوب</span></span><span class="chev">‹</span></button>`;}
+function feed(){return ACTIVITIES.map((a,i)=>`<div class="row" tabindex="0" onclick="openRecord('${esc(a[0])}','${esc(a[1])}','${esc(a[2])}')" onkeydown="if(event.key==='Enter')this.click()">
+  <div class="body"><div class="t">${esc(a[0])}</div><div class="m">${esc(a[1])}</div></div>
+  ${a[3]?'<span class="badge b-info">جديد</span>':''}</div>`).join('');}
+
+/* ---------- desktop views ---------- */
+function renderDesktop(){
+  const el=document.getElementById('view'); if(!el)return;
+  document.getElementById('crumb').textContent=titles[view]||'';
+  document.querySelectorAll('.nav button[data-view]').forEach(b=>{
+    if(b.dataset.view===view)b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');});
+  el.innerHTML=deskView(view);
+}
+function deskView(v){
+  if(v==='dashboard'){
+    const open=openAlerts();
+    return `<div class="greet">الأحد 27 ديسمبر 2026، مساء الخير</div>
+      <div class="h1">أحمد، عندك ${open.length} حاجات محتاجة مراجعة</div>
+      <div class="grid">
+        <div class="card alerts">
+          <div class="head"><h2>التنبيهات</h2><span class="note">الإخفاء محلي على الجهاز، مش بيتسجل</span></div>
+          ${alertRows(open)}
+          ${open.length?`<button class="more-link" onclick="go('alerts')">كل التنبيهات</button>`:''}
+        </div>
+        <div class="side">${actionCards()}<div>${figures()}</div></div>
+      </div>
+      <div style="display:flex;align-items:center;margin:20px 0 8px"><b style="font-size:14px">آخر اللي عملته</b>
+        <button class="more-link" style="margin:0 0 0 auto" onclick="go('audit')">الكل</button></div>
+      <div class="card">${feed()}</div>`;
+  }
+  if(v==='workers') return tablePage('search-workers',WORKERS.length,
+    ['الاسم','التخصص','الإقامة','الحالة'],
+    WORKERS.map(w=>[`<td class="strong">${esc(w[0])}</td><td>${esc(w[1])}</td><td>${esc(w[2])}</td><td>${chip(w[3])}</td>`,w]));
+  if(v==='clients') return tablePage('search-clients',CLIENTS.length,
+    ['الاسم','المنطقة','العقود','الحالة'],
+    CLIENTS.map(c=>[`<td class="strong">${esc(c[0])}</td><td>${esc(c[1])}</td><td>${c[2]} عقد</td><td>${chip(c[3])}</td>`,c]));
+  if(v==='audit'){
+    const rows=AUDIT.filter(a=>auditFilter==='all'||a[5]===auditFilter);
+    const chips=[['all','الكل'],['role_change','تغيير صلاحية'],['update','تعديل'],['insert','إضافة'],['archive','أرشفة']]
+      .map(([k,l])=>`<button class="chip" aria-pressed="${auditFilter===k}" onclick="auditFilter='${k}';render()">${l}</button>`).join('');
+    return `<div class="chips">${chips}</div><div class="note" style="margin-bottom:8px">${rows.length} تغيير مسجل</div>
+      <table class="rec"><thead><tr><th>الوقت</th><th>النوع</th><th>الاسم</th><th>السبب</th><th>بواسطة</th></tr></thead><tbody>
+      ${rows.map(r=>`<tr tabindex="0" onclick="openRecord('${esc(r[1])} · ${esc(r[2])}','${esc(r[0])}','${esc(r[3])}')" onkeydown="if(event.key==='Enter')this.click()">
+        <td class="strong num">${r[0]}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join('')}
+      </tbody></table>`;
+  }
+  if(v==='alerts'){
+    const open=openAlerts(), res=RESOLVED.filter(a=>!dismissed.has(a.id));
+    const list=showResolved?res:open;
+    return `<div class="chips">
+        <button class="chip" aria-pressed="${!showResolved}" onclick="showResolved=false;render()">محتاجة إجراء ${open.length}</button>
+        <button class="chip" aria-pressed="${showResolved}" onclick="showResolved=true;render()">اتظبطت ${res.length}</button>
+      </div>
+      <div class="note" style="margin-bottom:8px">الإخفاء محلي على الجهاز، مش بيتسجل</div>
+      <div class="card alerts">${list.length?alertRows(list):`<div class="row"><div class="body"><div class="m">${showResolved?'مفيش تنبيهات اتظبطت لسه.':'مفيش تنبيهات مفتوحة.'}</div></div></div>`}</div>`;
+  }
+  if(v==='more') return moreView();
+  if(v==='entry') return entryHub();
+  if(v==='payment'||v==='client-new'||v==='worker-new'||v==='assign'||v==='swap') return formView(v);
+  return '';
+}
+function tablePage(id,n,heads,cells){
+  return `<div class="toolbar"><div class="search">🔍<input id="${id}" placeholder="بحث بالاسم أو الموبايل" oninput="filterTable('${id}')"></div></div>
+    <table class="rec" id="${id}-table"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead>
+    <tbody>${cells.map(([td,data])=>`<tr tabindex="0" onclick='openWorkerRow(${JSON.stringify(data)})' onkeydown="if(event.key==='Enter')this.click()">${td}</tr>`).join('')}</tbody></table>`;
+}
+function moreView(){
+  return `<div class="card" style="padding:16px;display:flex;align-items:center;gap:12px;max-width:560px">
+      <div class="avatar" style="width:40px;height:40px;font-size:15px">أ</div>
+      <div><div style="font-size:14px;font-weight:600">أحمد عبد الله</div>
+        <div class="note">01000000000</div><div class="note">موظف</div></div></div>
+    <div class="card" style="padding:16px;margin-top:10px;max-width:560px">
+      <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:10px">المظهر</div>
+      <div class="seg" role="group">
+        <button aria-pressed="${theme==='light'}" onclick="setTheme('light')">فاتح</button>
+        <button aria-pressed="${theme==='dark'}" onclick="setTheme('dark')">غامق</button>
+      </div></div>
+    <div class="card" style="padding:16px;margin-top:10px;max-width:560px">
+      <button class="btn" style="width:100%;justify-content:center" onclick="signOut()">تسجيل الخروج</button></div>`;
+}
+function entryHub(){
+  const items=[['عميل جديد','بيانات العميل والعنوان','client-new'],['عاملة جديدة','بيانات العاملة والتخصص','worker-new'],
+    ['تعيين','ربط عاملة بعقد','assign'],['تبديل','إغلاق تعيين وفتح آخر','swap'],['دفعة','تسجيل مبلغ على عقد','payment']];
+  return `<div style="max-width:560px">${items.map(([t,s,v])=>`<button class="action" style="margin-bottom:10px" onclick="go('${v}')">
+    <span class="tile-icon">▸</span><span><span class="t">${t}</span><br><span class="s">${s}</span></span><span class="chev">‹</span></button>`).join('')}</div>`;
+}
+/* ---------- forms ---------- */
+function formView(v){
+  const field=(label,id,ph,type='text')=>`<label class="fl" for="${id}">${label}</label>
+    <input class="fi" id="${id}" type="${type}" placeholder="${ph}"><div class="err" id="${id}-err"></div>`;
+  const date=`<label class="fl">التاريخ</label><input class="fi" type="date" value="2026-12-28">`;
+  const note=`<label class="fl">ملاحظة</label><textarea class="fi" placeholder="ملاحظة، اختياري"></textarea>`;
+  let body='',submit='';
+  if(v==='client-new'){submit='حفظ العميل';
+    body=field('الاسم','c-name','سارة محمد الشلبي')+field('الموبايل','c-phone','01000000000','tel')
+      +field('المنطقة','c-area','سيدي سالم')
+      +`<label class="fl">عدد العمال المطلوب</label><div class="seg"><button aria-pressed="true">1</button><button aria-pressed="false">2</button><button aria-pressed="false">3</button></div>`
+      +date+note;}
+  if(v==='worker-new'){submit='حفظ العاملة';
+    body=field('الاسم','w-name','أمينة السيد فتحي')+field('الموبايل','w-phone','01000000000','tel')
+      +field('الرقم القومي','w-nid','14 رقم')+field('التخصص','w-job','طبخ')
+      +`<label class="fl">الإقامة عند العميل</label><div class="seg"><button aria-pressed="false">مقيمة</button><button aria-pressed="true">غير مقيمة</button></div>`+note;}
+  if(v==='assign'){submit='حفظ التعيين';
+    body=`<label class="fl">العميل</label><select class="fi"><option>سارة محمد الشلبي · 1 عقد</option><option>عادل رشاد النجار · 1 عقد</option></select>`
+      +`<label class="fl">العاملة</label><select class="fi"><option>سعاد إبراهيم الشرقاوي · نظافة</option></select>`+date+note;}
+  if(v==='swap'){submit='حفظ التبديل';
+    body=`<label class="fl">العميل</label><select class="fi"><option>طارق السيد الجندي · 3 عقد</option><option>منى فتحي السيد · 2 عقد</option></select>`
+      +`<label class="fl">العاملة البديلة</label><select class="fi"><option>سعاد إبراهيم الشرقاوي · نظافة</option></select>`
+      +date+`<label class="fl">سبب التبديل</label><textarea class="fi" placeholder="اكتب السبب"></textarea><div class="err" id="swap-err">سبب التبديل مطلوب ومكتوب.</div>`;}
+  if(v==='payment'){submit='حفظ الدفعة';
+    body=field('رقم العقد','p-contract','1042')+field('المبلغ','p-amount','1500')
+      +`<label class="fl">طريقة الدفع</label><div class="seg"><button aria-pressed="true">نقدي</button><button aria-pressed="false">محفظة</button><button aria-pressed="false">تحويل</button></div>`+date+note;}
+  return `<form class="entry" onsubmit="event.preventDefault();saveEntry('${v}')"><div style="font-size:15px;font-weight:700">${titles[v]}</div>
+    <div style="height:6px"></div>${body}
+    <div style="margin-top:24px"><button class="btn primary" style="width:100%;justify-content:center" type="submit">${submit}</button></div>
+    <div class="note" style="margin-top:10px">البيانات مش بتتسجل: قاعدة البيانات خارج نطاق المرحلة الأولى.</div></form>`;
+}
+function saveEntry(v){
+  if(v==='swap'){const r=document.querySelector('#swap-err');const ta=r.previousElementSibling;
+    if(!ta.value.trim()){r.classList.add('on');return;} r.classList.remove('on');}
+  toast(v==='swap'?'التبديل جاهز، مش متسجل في قاعدة البيانات':'اتضاف محلياً، مش متسجل في قاعدة البيانات');
+  go('dashboard');
+}
+/* ---------- phone ---------- */
+function renderPhone(){
+  const el=document.getElementById('pview'); if(!el)return;
+  document.querySelectorAll('.tab').forEach(t=>{if(t.dataset.ptab===pview)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});
+  el.innerHTML=phoneView(pview);
+}
+function phoneView(v){
+  if(v==='dashboard'){
+    const open=openAlerts();
+    return `<div class="greet">الأحد 27 ديسمبر 2026، مساء الخير</div>
+      <div class="h1 sm">أحمد، عندك ${open.length} حاجات محتاجة مراجعة</div>
+      <div class="card alerts">${alertRows(open.slice(0,3))}
+        ${open.length>3?`<button class="more-link" onclick="pgo('alerts')">شوف الـ${open.length-3} كمان</button>`:''}</div>
+      <div style="height:12px"></div>${actionCards()}
+      <div style="height:14px"></div>${figures()}
+      <div style="display:flex;align-items:center;margin:20px 0 8px"><b style="font-size:14px">آخر اللي عملته</b>
+        <button class="more-link" style="margin:0 0 0 auto" onclick="pgo('audit')">الكل</button></div>
+      <div class="card">${feed()}</div>`;
+  }
+  if(v==='workers') return phoneList(WORKERS);
+  if(v==='clients') return phoneList(CLIENTS);
+  if(v==='more') return moreView();
+  if(v==='alerts'){const open=openAlerts();
+    return `<div style="font-size:15px;font-weight:700;margin-bottom:10px">التنبيهات</div>
+      <div class="note" style="margin-bottom:8px">الإخفاء محلي على الجهاز، مش بيتسجل</div>
+      <div class="card alerts">${alertRows(open)}</div>`;}
+  return '';
+}
+function phoneList(rows){
+  return `<div class="search" style="margin-bottom:12px">🔍<input placeholder="بحث بالاسم أو الموبايل"></div>`+
+    rows.map(r=>`<div class="card" style="padding:2px 12px;margin-bottom:8px"><div class="row" tabindex="0" onclick='openWorkerRow(${JSON.stringify(r)})' onkeydown="if(event.key==='Enter')this.click()">
+      <div class="avatar">${esc(r[0][0])}</div><div class="body"><div class="t">${esc(r[0])}</div>
+      <div class="m">${esc(r[1])} · ${esc(r[2])}</div></div>${chip(r[3])}</div></div>`).join('');
+}
+/* ---------- sheet, dismiss, toast, auth ---------- */
+function openRecord(title,sub,detail){
+  const s=document.getElementById('sheet');
+  s.innerHTML=`<h3>${esc(title)}</h3><div class="sub">${esc(sub)}</div>
+    <dl><dt>التفاصيل</dt><dd>${esc(detail)}</dd><dt>الحالة</dt><dd>من البيانات التجريبية</dd></dl>
+    <div class="note" style="margin-top:10px">قراءة فقط، من البيانات التجريبية</div>
+    <div class="foot"><button class="btn primary" onclick="closeSheet()">إغلاق</button></div>`;
+  document.getElementById('scrim').classList.add('open');
+}
+function openWorkerRow(r){
+  const s=document.getElementById('sheet');
+  s.innerHTML=`<h3>${esc(r[0])}</h3><div class="sub">${esc(r[1])}</div>
+    <dl><dt>${r.length>3&&typeof r[2]==='number'?'العقود':'الإقامة'}</dt><dd>${esc(r[2])}${typeof r[2]==='number'?' عقد':''}</dd>
+    <dt>الحالة</dt><dd>${STATUS[r[3]][0]}</dd></dl>
+    <div class="note" style="margin-top:10px">قراءة فقط، من البيانات التجريبية</div>
+    <div class="foot"><button class="btn primary" onclick="closeSheet()">إغلاق</button></div>`;
+  document.getElementById('scrim').classList.add('open');
+}
+function closeSheet(){document.getElementById('scrim').classList.remove('open');}
+function dismissAlert(id){
+  dismissed.add(id); lastDismissed=id;
+  render(); toast('اتشال من القائمة، مش متسجل في أي مكان');
+}
+function undoDismiss(){ if(lastDismissed){dismissed.delete(lastDismissed); lastDismissed=null; render(); hideToast();} }
+let toastTimer=null;
+function toast(text){const t=document.getElementById('toast');document.getElementById('toast-text').textContent=text;
+  t.classList.add('open'); clearTimeout(toastTimer); toastTimer=setTimeout(hideToast,4000);}
+function hideToast(){document.getElementById('toast').classList.remove('open');}
+function setTheme(t){theme=t;document.documentElement.dataset.theme=t;render();}
+function signIn(){
+  const em=document.getElementById('em'), pw=document.getElementById('pw');
+  let ok=true;
+  const bad=(id,cond)=>{document.getElementById(id+'-err').classList.toggle('on',cond); if(cond)ok=false;};
+  bad('em',!(em.value.includes('@')&&em.value.includes('.')));
+  bad('pw',pw.value.length<8);
+  if(!ok)return;
+  signedIn=true; document.getElementById('signin').classList.remove('on');
+  document.getElementById('shell').style.display=mode==='desktop'?'flex':'none';
+  document.getElementById('phonewrap').style.display=mode==='phone'?'grid':'none';
+  render();
+}
+function signOut(){
+  signedIn=false;
+  document.getElementById('signin').classList.add('on');
+  document.getElementById('shell').style.display='none';
+  document.getElementById('phonewrap').style.display='none';
+}
+function filterTable(id){
+  const q=document.getElementById(id).value.trim();
+  document.querySelectorAll(`#${id}-table tbody tr`).forEach(tr=>{
+    tr.style.display = !q || tr.textContent.includes(q) ? '' : 'none';});
+}
+/* a hash lets the file open straight onto a screen, for looking at it
+   without clicking through: #dashboard, #phone-dashboard, #sheet … */
+function fromHash(){
+  const h=(location.hash||'').replace('#','');
+  if(!h){ setMode('desktop'); document.getElementById('shell').style.display='none';
+          document.getElementById('signin').classList.add('on'); return; }
+  if(h==='signin'){ signOut(); setMode('desktop'); return; }
+  signedIn=true; document.getElementById('signin').classList.remove('on');
+  if(h.startsWith('phone-')){
+    setMode('phone'); pview=h.slice(6); render(); return;
+  }
+  setMode('desktop'); view=h; render();
+  if(h==='sheet'){ view='workers'; render(); openWorkerRow(WORKERS[1]); }
+}
+fromHash();
+window.addEventListener('hashchange', fromHash);
+</script>
+</body>
+</html>
