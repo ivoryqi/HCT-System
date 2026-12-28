@@ -5,12 +5,20 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hct/app/theme/theme_mode.dart';
+import 'package:hct/features/auth/signed_in.dart';
 import 'package:hct/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Renders the app at phone size with the real font, so the layout can
 /// be looked at without a device. Run with:
 ///   flutter test --update-goldens
+/// The goldens render the app past its sign-in gate, except the one that
+/// renders the gate itself.
+class _SignedIn extends SignedInController {
+  @override
+  bool build() => true;
+}
+
 Future<void> _loadIcons() async {
   final file = File(
     '/tmp/fl/flutter/bin/cache/artifacts/material_fonts/'
@@ -46,7 +54,10 @@ Future<void> _pump(
 
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [deviceThemeModeProvider.overrideWithValue(mode)],
+      overrides: [
+        deviceThemeModeProvider.overrideWithValue(mode),
+        signedInProvider.overrideWith(_SignedIn.new),
+      ],
       child: const HctApp(),
     ),
   );
@@ -70,7 +81,10 @@ Future<void> _pumpDesktop(
 
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [deviceThemeModeProvider.overrideWithValue(mode)],
+      overrides: [
+        deviceThemeModeProvider.overrideWithValue(mode),
+        signedInProvider.overrideWith(_SignedIn.new),
+      ],
       child: const HctApp(),
     ),
   );
@@ -93,6 +107,26 @@ void main() {
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/home_light.png'),
+    );
+  });
+
+  testWidgets('sign in, light', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          deviceThemeModeProvider.overrideWithValue(ThemeMode.light),
+        ],
+        child: const HctApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/sign_in_light.png'),
     );
   });
 

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/strings.dart';
 import '../../app/theme/theme_mode.dart';
+import '../auth/signed_in.dart';
 import '../../app/theme/tokens.dart';
 import '../../data/demo.dart';
 import '../../widgets/hct_card.dart';
@@ -76,7 +77,8 @@ class MorePage extends ConsumerWidget {
               _MoreRow(
                 icon: Icons.logout,
                 label: S.signOut,
-                onTap: () {},
+                onTap: () =>
+                    ref.read(signedInProvider.notifier).signOut(),
               ),
             ],
           ),

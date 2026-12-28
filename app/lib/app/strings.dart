@@ -88,6 +88,11 @@ abstract final class S {
 
   // auth and errors
   static const signIn = 'تسجيل الدخول';
+  static const signInTitle = 'دخول';
+  static const signInNote = 'دخول تجريبي على الجهاز، مفيش سيرفر متصل';
+  static const signInWelcome = 'هوم كير طنطا';
+  static const emailInvalid = 'اكتب بريد إلكتروني صحيح.';
+  static const passwordShort = 'كلمة المرور 8 حروف على الأقل.';
   static const email = 'البريد الإلكتروني';
   static const password = 'كلمة المرور';
   static const save = 'حفظ التعديل';

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/alerts/alerts_page.dart';
+import '../features/auth/sign_in_page.dart';
+import '../features/auth/signed_in.dart';
 import '../features/audit/audit_page.dart';
 import '../features/entry/assign_page.dart';
 import '../features/entry/entry_hub_page.dart';
@@ -15,10 +17,23 @@ import 'motion.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final motion = HctMotion.page;
+  final signedIn = ref.watch(signedInProvider);
 
   return GoRouter(
     initialLocation: '/',
+    // one gate: nothing but the sign-in screen is reachable without a
+    // session, and the sign-in screen is unreachable with one
+    redirect: (context, state) {
+      final atSignIn = state.matchedLocation == '/signin';
+      if (!signedIn && !atSignIn) return '/signin';
+      if (signedIn && atSignIn) return '/';
+      return null;
+    },
     routes: [
+      GoRoute(
+        path: '/signin',
+        builder: (_, _) => const SignInPage(),
+      ),
       GoRoute(path: '/', builder: (_, _) => const AppShell()),
       GoRoute(
         path: '/audit',
