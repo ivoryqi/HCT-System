@@ -1,0 +1,55 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../features/audit/audit_page.dart';
+import '../features/shell/app_shell.dart';
+import 'motion.dart';
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final motion = HctMotion.page;
+
+  return GoRouter(
+    initialLocation: '/',
+    routes: [
+      GoRoute(path: '/', builder: (_, _) => const AppShell()),
+      GoRoute(
+        path: '/audit',
+        pageBuilder: (context, state) =>
+            _push(context, state, const AuditPage(), motion),
+      ),
+    ],
+  );
+});
+
+/// Pushed screens slide in from the inline start and back out the same
+/// way, which is the one transition the prototype left alone.
+CustomTransitionPage<void> _push(
+  BuildContext context,
+  GoRouterState state,
+  Widget child,
+  Duration duration,
+) {
+  final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    transitionDuration: reduced ? Duration.zero : duration,
+    reverseTransitionDuration: reduced ? Duration.zero : duration,
+    child: child,
+    transitionsBuilder: (context, animation, secondary, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: HctMotion.enterCurve,
+        reverseCurve: HctMotion.exitCurve,
+      );
+      return SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(1, 0),
+          end: Offset.zero,
+        ).animate(curved),
+        child: child,
+      );
+    },
+  );
+}

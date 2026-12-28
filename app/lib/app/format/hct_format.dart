@@ -7,7 +7,7 @@ abstract final class HctFormat {
   static final _money = NumberFormat.decimalPattern('en');
   static final _dayMonth = DateFormat('d MMMM y', 'ar');
   static final _short = DateFormat('dd/MM/yyyy', 'en');
-  static final _time = DateFormat('h:mm a', 'en');
+  static final _time = DateFormat('h:mm a', 'ar');
   static final _weekday = DateFormat('EEEE d MMMM y', 'ar');
 
   static String integer(num value) => _int.format(value);
@@ -21,7 +21,7 @@ abstract final class HctFormat {
 
   static String dateShort(DateTime date) => _short.format(date);
 
-  static String timeOfDay(DateTime date) => _time.format(date);
+  static String timeOfDay(DateTime date) => _toLatin(_time.format(date));
 
   /// Wrap a bare number or code so it cannot be reordered inside an
   /// Arabic sentence.

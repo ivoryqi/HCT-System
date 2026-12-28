@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app/strings.dart';
 import 'app/theme/theme.dart';
 import 'app/theme/theme_mode.dart';
-import 'features/shell/app_shell.dart';
+import 'app/router.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,7 +24,7 @@ class HctApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return MaterialApp(
+    return MaterialApp.router(
       title: S.appTitle,
       debugShowCheckedModeBanner: false,
       locale: const Locale('ar', 'EG'),
@@ -41,7 +41,7 @@ class HctApp extends ConsumerWidget {
         textDirection: TextDirection.rtl,
         child: child!,
       ),
-      home: const AppShell(),
+      routerConfig: ref.watch(routerProvider),
     );
   }
 }

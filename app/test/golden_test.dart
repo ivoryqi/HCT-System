@@ -88,6 +88,16 @@ void main() {
     );
   });
 
+  testWidgets('audit, light', (tester) async {
+    await _pump(tester, mode: ThemeMode.light, tab: 'home');
+    await tester.tap(find.text('مراجعة السجلات'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/audit_light.png'),
+    );
+  });
+
   testWidgets('home, dark', (tester) async {
     await _pump(tester, mode: ThemeMode.dark, tab: 'home');
     await expectLater(

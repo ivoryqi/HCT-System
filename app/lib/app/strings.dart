@@ -10,6 +10,10 @@ abstract final class S {
 
   // home
   static const goodMorning = 'صباح الخير';
+
+  /// The date and the greeting on one line, with the Arabic comma.
+  static String greetingLine(String date, String greeting) =>
+      '$date، $greeting';
   static const goodEvening = 'مساء الخير';
   static String homeHeadline(String name, int count) =>
       '$name، عندك $count حاجات محتاجة مراجعة';
@@ -66,6 +70,17 @@ abstract final class S {
   // empty states
   static const noResults = 'لا نتائج بهذه الفلاتر. جرّب فلتراً أوسع.';
   static const auditEmpty = 'لا توجد تغييرات مسجلة بعد.';
+  static const actionAll = 'الكل';
+  static const actionRole = 'تغيير صلاحية';
+  static const actionUpdate = 'تعديل';
+  static const actionInsert = 'إضافة';
+  static const actionArchive = 'أرشفة';
+  static const before = 'قبل';
+  static const after = 'بعد';
+  static const reason = 'السبب';
+  static const actor = 'بواسطة';
+  static const noReason = 'بدون سبب مكتوب';
+  static const filterHint = 'تصفية بالسجل';
   static const unitAccount = 'حساب';
   static const unitChange = 'تغيير مسجل';
 

@@ -171,3 +171,76 @@ final demoActivities = <DemoActivity>[
     isNew: false,
   ),
 ];
+
+class DemoAuditEvent {
+  const DemoAuditEvent({
+    required this.action,
+    required this.entityTable,
+    required this.entityId,
+    required this.actorName,
+    required this.reason,
+    required this.time,
+    this.before,
+    this.after,
+  });
+
+  final String action;
+  final String entityTable;
+  final String entityId;
+  final String actorName;
+  final String? reason;
+  final DateTime time;
+  final Map<String, String>? before;
+  final Map<String, String>? after;
+}
+
+final demoAudit = <DemoAuditEvent>[
+  DemoAuditEvent(
+    action: 'role_change',
+    entityTable: 'user_roles',
+    entityId: 'شيماء جمال الدين',
+    actorName: 'أحمد عبد الله',
+    reason: 'ترقية بعد انتهاء فترة الاختبار',
+    time: DateTime(2026, 12, 27, 16, 42),
+    before: {'role': 'employee'},
+    after: {'role': 'admin'},
+  ),
+  DemoAuditEvent(
+    action: 'update',
+    entityTable: 'app_settings',
+    entityId: 'app_settings',
+    actorName: 'أحمد عبد الله',
+    reason: 'تعديل حد التبديل بعد مراجعة العقود',
+    time: DateTime(2026, 12, 27, 15, 10),
+    before: {'swap_limit': '2'},
+    after: {'swap_limit': '3'},
+  ),
+  DemoAuditEvent(
+    action: 'insert',
+    entityTable: 'profiles',
+    entityId: 'منى عبد الرحمن',
+    actorName: 'أحمد عبد الله',
+    reason: 'إضافة عميل جديد',
+    time: DateTime(2026, 12, 27, 11, 5),
+  ),
+  DemoAuditEvent(
+    action: 'archive',
+    entityTable: 'contracts',
+    entityId: '#1038',
+    actorName: 'أحمد عبد الله',
+    reason: 'العميل طلب إيقاف العقد',
+    time: DateTime(2026, 12, 26, 13, 20),
+    before: {'archived_at': '—'},
+    after: {'archived_at': '2026-12-26'},
+  ),
+  DemoAuditEvent(
+    action: 'update',
+    entityTable: 'assignments',
+    entityId: '#1042',
+    actorName: 'أحمد عبد الله',
+    reason: 'تصحيح تاريخ البداية',
+    time: DateTime(2026, 12, 25, 9, 30),
+    before: {'start_date': '2026-12-01'},
+    after: {'start_date': '2026-12-03'},
+  ),
+];

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/format/hct_format.dart';
 import '../../app/motion.dart';
@@ -29,7 +30,7 @@ class HomePage extends StatelessWidget {
         HctAppear(
           order: 0,
           child: Text(
-            '${HctFormat.dateLong(now)}، ${S.goodEvening}',
+            S.greetingLine(HctFormat.dateLong(now), S.goodEvening),
             textAlign: TextAlign.start,
             style: TextStyle(fontSize: 12, color: colors.muted),
           ),
@@ -38,7 +39,7 @@ class HomePage extends StatelessWidget {
         HctAppear(
           order: 1,
           child: Text(
-            S.homeHeadline('أحمد', 3),
+            S.homeHeadline(demoUser.name.split(' ').first, 3),
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
@@ -65,7 +66,7 @@ class HomePage extends StatelessWidget {
             icon: Icons.fact_check_outlined,
             title: S.reviewRecords,
             subtitle: S.reviewRecordsSub,
-            onTap: () {},
+            onTap: () => context.push('/audit'),
           ),
         ),
         const SizedBox(height: 14),
